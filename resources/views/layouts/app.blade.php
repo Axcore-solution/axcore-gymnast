@@ -84,6 +84,7 @@
       <a href="{{ route('accounting.index') }}">Accounting</a>
       <a href="{{ route('defaulters.index') }}">Defaulters</a>
       <a href="{{ route('settings.edit') }}">Settings</a>
+      <a href="{{ route('billing.index') }}">Billing</a>
     </nav>
     <div class="topbar-right">
       <form method="POST" action="{{ route('logout') }}">

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AccountingController;
+use App\Http\Controllers\BillingController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\CardController;
 use App\Http\Controllers\DashboardController;
@@ -26,11 +27,14 @@ Route::get('/login', [LoginController::class, 'show'])->name('login')->middlewar
 Route::post('/login', [LoginController::class, 'store'])->middleware(['guest', 'throttle:10,1']);
 Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 
-// NOTE: 'subscription.active' is intentionally left off this group until the billing/PayPal
-// pages exist (it redirects to a 'billing.index' route that is not built yet) - add it back in
-// once that route is live, so a lapsed trial doesn't crash the whole app with a RouteNotFoundException.
-Route::middleware(['auth', 'tenant'])->group(function () {
+Route::middleware(['auth', 'tenant', 'subscription.active'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'show'])->name('dashboard');
+
+    Route::get('/billing', [BillingController::class, 'index'])->name('billing.index');
+    Route::post('/billing/subscribe', [BillingController::class, 'subscribe'])->name('billing.subscribe');
+    Route::post('/billing/cancel', [BillingController::class, 'cancel'])->name('billing.cancel');
+    Route::get('/billing/paypal/return', [BillingController::class, 'returnFromPaypal'])->name('billing.paypal.return');
+    Route::get('/billing/paypal/cancel', [BillingController::class, 'cancelFromPaypal'])->name('billing.paypal.cancel');
 
     Route::get('/members', [MemberController::class, 'index'])->name('members.index');
     Route::get('/members/create', [MemberController::class, 'create'])->name('members.create');
