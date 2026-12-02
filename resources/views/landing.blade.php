@@ -3,10 +3,10 @@
   use Axcore\CoreSaas\Support\Locales;
   $loc = Locales::current();
   $cur = request()->attributes->get('display_currency', Currencies::DEFAULT);
-  $price = Currencies::price($cur);
+  $price = array_map(fn ($v) => is_string($v) ? preg_replace('/[.,]00(?!\d)/u', '', $v) : $v, Currencies::price($cur));
   $sym = Currencies::symbol($cur);
-  $usd = Currencies::price('USD');
-  $saving = Currencies::format(Currencies::PRICES[$cur][0] * 12 - Currencies::PRICES[$cur][1], $cur);
+  $usd = array_map(fn ($v) => is_string($v) ? preg_replace('/[.,]00(?!\d)/u', '', $v) : $v, Currencies::price('USD'));
+  $saving = preg_replace('/[.,]00(?!\d)/u', '', Currencies::format(Currencies::PRICES[$cur][0] * 12 - Currencies::PRICES[$cur][1], $cur));
   $site = 'https://gymnast.axcore.org';
   $ogLocales = ['en_US' => 'en_US', 'en_GB' => 'en_GB', 'it' => 'it_IT', 'de' => 'de_DE', 'pt' => 'pt_PT'];
   $faq = [
