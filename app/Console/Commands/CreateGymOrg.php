@@ -17,7 +17,7 @@ use Spatie\Permission\Models\Role;
  */
 class CreateGymOrg extends Command
 {
-    protected $signature = 'gymnast:create-org {name : Gym name} {email : Owner email} {--trial-days=14}';
+    protected $signature = 'gymnast:create-org {name : Gym name} {email : Owner email} {--trial-days=14} {--password= : Set a specific password instead of generating one}';
 
     protected $description = 'Create a new gym organization and its owner login after a demo';
 
@@ -45,7 +45,7 @@ class CreateGymOrg extends Command
             'trial_ends_at' => now()->addDays((int) $this->option('trial-days')),
         ]);
 
-        $password = Str::password(12);
+        $password = $this->option('password') ?: Str::password(12);
 
         $user = User::create([
             'organization_id' => $organization->id,
