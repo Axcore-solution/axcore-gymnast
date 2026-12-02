@@ -1,49 +1,62 @@
 @extends('layouts.app')
+@section('title', $instructor->exists ? 'Edit instructor' : 'Add instructor')
 @section('content')
-<div class="page-head">
-  <h1>{{ $instructor->exists ? 'Edit Instructor' : 'Add Instructor' }}</h1>
+<a href="{{ route('instructors.index') }}" class="back-link"><x-icon name="arrow-left" :size="15" /> Instructors</a>
+<div class="page-head" data-animate>
+  <div><h1>{{ $instructor->exists ? 'Edit '.$instructor->name : 'Add an instructor' }}</h1><p>Pay is used when you record payroll as an expense.</p></div>
 </div>
-<div class="card" style="max-width:480px;">
-  <form method="POST" action="{{ $instructor->exists ? route('instructors.update', $instructor) : route('instructors.store') }}">
-    @csrf
-    @if ($instructor->exists) @method('PUT') @endif
 
-    <label for="name">Name</label>
-    <input id="name" name="name" value="{{ old('name', $instructor->name) }}" required>
-    @error('name')<div class="err">{{ $message }}</div>@enderror
-
-    <div class="form-row">
-      <div>
-        <label for="email">Email (optional)</label>
-        <input id="email" name="email" type="email" value="{{ old('email', $instructor->email) }}">
-        @error('email')<div class="err">{{ $message }}</div>@enderror
+<form method="POST" action="{{ $instructor->exists ? route('instructors.update', $instructor) : route('instructors.store') }}" class="card form-card" data-animate style="--i:1" novalidate>
+  @csrf
+  @if ($instructor->exists) @method('PUT') @endif
+  <div class="form-section">
+    <h3>Details</h3>
+    <p>Contact details are optional.</p>
+    <div class="fields">
+      <div class="field full @error('name') has-error @enderror">
+        <label class="label" for="name">Full name</label>
+        <input class="input" id="name" name="name" value="{{ old('name', $instructor->name) }}" required>
+        @error('name')<span class="error">{{ $message }}</span>@enderror
       </div>
-      <div>
-        <label for="phone">Phone (optional)</label>
-        <input id="phone" name="phone" value="{{ old('phone', $instructor->phone) }}">
+      <div class="field @error('email') has-error @enderror">
+        <label class="label" for="email">Email <span class="opt">(optional)</span></label>
+        <input class="input" id="email" type="email" name="email" value="{{ old('email', $instructor->email) }}">
+        @error('email')<span class="error">{{ $message }}</span>@enderror
+      </div>
+      <div class="field">
+        <label class="label" for="phone">Phone <span class="opt">(optional)</span></label>
+        <input class="input" id="phone" type="tel" name="phone" value="{{ old('phone', $instructor->phone) }}">
       </div>
     </div>
-
-    <div class="form-row">
-      <div>
-        <label for="pay">Pay (USD)</label>
-        <input id="pay" name="pay" type="number" step="0.01" min="0" value="{{ old('pay', $instructor->exists ? $instructor->pay() : '') }}" required>
-        @error('pay')<div class="err">{{ $message }}</div>@enderror
+  </div>
+  <div class="form-section">
+    <h3>Pay</h3>
+    <p>What you pay this instructor and how often.</p>
+    <div class="fields">
+      <div class="field @error('pay') has-error @enderror">
+        <label class="label" for="pay">Amount</label>
+        <div class="input-group"><span class="lead">{{ \App\Support\Money::symbol() }}</span>
+          <input class="input" id="pay" name="pay" type="number" step="0.01" min="0" inputmode="decimal" value="{{ old('pay', $instructor->exists ? number_format($instructor->pay(), 2, '.', '') : '') }}" required>
+        </div>
+        @error('pay')<span class="error">{{ $message }}</span>@enderror
       </div>
-      <div>
-        <label for="pay_frequency">Pay frequency</label>
-        <select id="pay_frequency" name="pay_frequency">
-          <option value="monthly" {{ old('pay_frequency', $instructor->pay_frequency) === 'monthly' ? 'selected' : '' }}>Monthly</option>
-          <option value="weekly" {{ old('pay_frequency', $instructor->pay_frequency) === 'weekly' ? 'selected' : '' }}>Weekly</option>
+      <div class="field">
+        <label class="label" for="pay_frequency">Paid</label>
+        <select class="select" id="pay_frequency" name="pay_frequency">
+          <option value="monthly" @selected(old('pay_frequency', $instructor->pay_frequency) === 'monthly')>Monthly</option>
+          <option value="weekly" @selected(old('pay_frequency', $instructor->pay_frequency) === 'weekly')>Weekly</option>
         </select>
       </div>
+      <div class="field @error('hired_on') has-error @enderror">
+        <label class="label" for="hired_on">Start date</label>
+        <input class="input" id="hired_on" type="date" name="hired_on" value="{{ old('hired_on', optional($instructor->hired_on)->toDateString()) }}" required>
+        @error('hired_on')<span class="error">{{ $message }}</span>@enderror
+      </div>
     </div>
-
-    <label for="hired_on">Hired on</label>
-    <input id="hired_on" name="hired_on" type="date" value="{{ old('hired_on', optional($instructor->hired_on)->toDateString()) }}" required>
-    @error('hired_on')<div class="err">{{ $message }}</div>@enderror
-
-    <button type="submit" class="btn btn-primary" style="margin-top:18px;">Save Instructor</button>
-  </form>
-</div>
+  </div>
+  <div class="form-actions">
+    <a href="{{ route('instructors.index') }}" class="btn btn-secondary">Cancel</a>
+    <button type="submit" class="btn btn-primary"><x-icon name="check" :size="17" /> Save instructor</button>
+  </div>
+</form>
 @endsection

@@ -2,8 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use Axcore\CoreSaas\Models\Expense;
 use App\Models\Instructor;
+use App\Support\Money;
+use Axcore\CoreSaas\Models\Expense;
 use Axcore\CoreSaas\Support\Tenant;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -13,21 +14,33 @@ class InstructorController extends Controller
 {
     public function index(): View
     {
-        $instructors = Instructor::orderBy('name')->get();
+        $instructors = Instructor::orderByDesc('active')->orderBy('name')->get();
+        $paidThisMonth = Expense::where('organization_id', Tenant::id())->where('category', 'salaries')
+            ->whereBetween('spent_on', [now()->startOfMonth()->toDateString(), now()->endOfMonth()->toDateString()])
+            ->pluck('description')->all();
 
-        return view('instructors.index', compact('instructors'));
+        return view('instructors.index', [
+            'instructors' => $instructors,
+            'payroll' => $instructors->where('active', true)->sum(fn (Instructor $i) => self::monthly($i)),
+            'paidThisMonth' => $paidThisMonth,
+        ]);
+    }
+
+    public static function monthly(Instructor $i): float
+    {
+        return ($i->pay_frequency === 'weekly' ? $i->pay_cents * 52 / 12 : $i->pay_cents) / 100;
     }
 
     public function create(): View
     {
-        return view('instructors.form', ['instructor' => new Instructor()]);
+        return view('instructors.form', ['instructor' => new Instructor(['pay_frequency' => 'monthly', 'hired_on' => today()])]);
     }
 
     public function store(Request $request): RedirectResponse
     {
-        Instructor::create($this->validated($request) + ['active' => true]);
+        $instructor = Instructor::create($this->validated($request) + ['active' => true]);
 
-        return redirect()->route('instructors.index')->with('status', 'Instructor added.');
+        return redirect()->route('instructors.index')->with('status', $instructor->name.' added to your team');
     }
 
     public function edit(Instructor $instructor): View
@@ -39,20 +52,17 @@ class InstructorController extends Controller
     {
         $instructor->update($this->validated($request));
 
-        return redirect()->route('instructors.index')->with('status', 'Instructor updated.');
+        return redirect()->route('instructors.index')->with('status', 'Instructor updated');
     }
 
     public function destroy(Instructor $instructor): RedirectResponse
     {
-        $instructor->update(['active' => false]);
+        $instructor->update(['active' => ! $instructor->active]);
 
-        return redirect()->route('instructors.index')->with('status', 'Instructor marked inactive.');
+        return redirect()->route('instructors.index')->with('status', $instructor->active ? 'Instructor reactivated' : 'Instructor marked inactive');
     }
 
-    /**
-     * Records this instructor's pay as a one-off expense (e.g. this month's salary run),
-     * so it shows up in the accounting expense report without re-typing the amount.
-     */
+    /** Records this instructor's pay as a salary expense, so payroll shows up in the accounts. */
     public function recordPay(Instructor $instructor): RedirectResponse
     {
         Expense::create([
@@ -60,11 +70,13 @@ class InstructorController extends Controller
             'category' => 'salaries',
             'description' => 'Pay: '.$instructor->name,
             'amount_cents' => $instructor->pay_cents,
-            'currency' => 'USD',
+            'currency' => Tenant::current()?->currency ?: 'USD',
             'spent_on' => now()->toDateString(),
         ]);
 
-        return redirect()->route('instructors.index')->with('status', "Recorded {$instructor->name}'s pay as an expense.");
+        return redirect()->route('instructors.index')
+            ->with('status', 'Pay recorded for '.$instructor->name)
+            ->with('status_detail', Money::format($instructor->pay()).' added to this month\'s salary expenses.');
     }
 
     protected function validated(Request $request): array
@@ -73,7 +85,7 @@ class InstructorController extends Controller
             'name' => ['required', 'string', 'max:120'],
             'email' => ['nullable', 'email', 'max:160'],
             'phone' => ['nullable', 'string', 'max:40'],
-            'pay' => ['required', 'numeric', 'min:0'],
+            'pay' => ['required', 'numeric', 'min:0', 'max:1000000'],
             'pay_frequency' => ['required', 'in:monthly,weekly'],
             'hired_on' => ['required', 'date'],
         ]);

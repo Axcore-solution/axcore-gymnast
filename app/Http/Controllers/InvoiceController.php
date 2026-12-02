@@ -2,33 +2,32 @@
 
 namespace App\Http\Controllers;
 
-use Axcore\CoreSaas\Models\Organization;
+use App\Models\Member;
 use Axcore\CoreSaas\Models\Transaction;
 use Axcore\CoreSaas\Pdf\InvoiceBuilder;
+use Axcore\CoreSaas\Support\Pdf;
 use Axcore\CoreSaas\Support\Tenant;
+use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class InvoiceController extends Controller
 {
-    public function show(Transaction $transaction, InvoiceBuilder $builder): StreamedResponse|Response
+    public function show(Request $request, int $transaction, InvoiceBuilder $builder): Response
     {
-        if ($transaction->organization_id !== Tenant::id()) {
-            abort(404);
-        }
+        // Transactions are not tenant-scoped models, so the organization check is explicit.
+        $transaction = Transaction::where('organization_id', Tenant::id())->findOrFail($transaction);
+        $member = $transaction->reference_type === Member::class ? Member::find($transaction->reference_id) : null;
+        $number = 'INV-'.str_pad((string) $transaction->id, 6, '0', STR_PAD_LEFT);
 
-        $organization = Organization::findOrFail($transaction->organization_id);
-        $member = $transaction->reference; // the Member this payment belongs to
-
-        $pdf = $builder->build($organization, [
-            'invoice_number' => 'INV-'.str_pad((string) $transaction->id, 6, '0', STR_PAD_LEFT),
+        $pdf = $builder->build(Tenant::current(), [
+            'invoice_number' => $number,
             'issued_on' => $transaction->occurred_on->toDateString(),
             'billed_to' => $member?->name ?? 'Member',
-            'lines' => [
-                ['description' => $transaction->description, 'amount' => $transaction->amount()],
-            ],
+            'billed_to_lines' => $member ? [$member->code(), $member->email, $member->phone] : [],
+            'lines' => [['description' => $transaction->description, 'amount' => $transaction->amount()]],
+            'status' => 'Paid',
         ]);
 
-        return $pdf->stream('invoice-'.$transaction->id.'.pdf');
+        return Pdf::respond($pdf, strtolower($number).'.pdf', download: $request->boolean('download'), pageNumbers: false);
     }
 }

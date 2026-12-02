@@ -1,107 +1,96 @@
 @extends('layouts.app')
+@section('title', 'Enroll a member')
 @section('content')
-<div class="page-head">
-  <h1>Enroll a Member</h1>
+@php $sym = \App\Support\Money::symbol(); @endphp
+<a href="{{ route('members.index') }}" class="back-link"><x-icon name="arrow-left" :size="15" /> Members</a>
+<div class="page-head" data-animate>
+  <div><h1>Enroll a member</h1><p>Takes about a minute. The waiver, membership card and invoice are created for you.</p></div>
 </div>
-<div class="card" style="max-width:560px;">
-  <form method="POST" action="{{ route('members.store') }}" id="enroll-form">
+
+@if ($packages->isEmpty())
+  <div class="card" data-animate>
+    <x-empty-state icon="package" title="Create a package first" text="Members are enrolled on one of your membership packages, for example Monthly, 3 months or 12 months.">
+      <a href="{{ route('packages.create') }}" class="btn btn-primary"><x-icon name="plus" :size="17" /> Create a package</a>
+    </x-empty-state>
+  </div>
+@else
+<div class="grid grid-main">
+  <form method="POST" action="{{ route('members.store') }}" class="card" data-animate style="--i:1" novalidate>
     @csrf
-
-    <label for="name">Full name</label>
-    <input id="name" name="name" value="{{ old('name') }}" required>
-    @error('name')<div class="err">{{ $message }}</div>@enderror
-
-    <div class="form-row">
-      <div>
-        <label for="email">Email (optional, for waiver copy)</label>
-        <input id="email" name="email" type="email" value="{{ old('email') }}">
-        @error('email')<div class="err">{{ $message }}</div>@enderror
-      </div>
-      <div>
-        <label for="phone">Phone (optional)</label>
-        <input id="phone" name="phone" value="{{ old('phone') }}">
+    <div class="form-section">
+      <h3>Member details</h3>
+      <p>Email is optional, but lets us send them a copy of their waiver.</p>
+      <div class="fields">
+        <div class="field full @error('name') has-error @enderror">
+          <label class="label" for="name">Full name</label>
+          <input class="input" id="name" name="name" value="{{ old('name') }}" required autocomplete="off" placeholder="e.g. Sara Rossi">
+          @error('name')<span class="error">{{ $message }}</span>@enderror
+        </div>
+        <div class="field @error('email') has-error @enderror">
+          <label class="label" for="email">Email <span class="opt">(optional)</span></label>
+          <div class="input-group"><span class="lead"><x-icon name="mail" :size="16" /></span><input class="input" id="email" type="email" name="email" value="{{ old('email') }}" placeholder="name@email.com"></div>
+          @error('email')<span class="error">{{ $message }}</span>@enderror
+        </div>
+        <div class="field">
+          <label class="label" for="phone">Phone <span class="opt">(optional)</span></label>
+          <div class="input-group"><span class="lead"><x-icon name="phone" :size="16" /></span><input class="input" id="phone" type="tel" name="phone" value="{{ old('phone') }}" placeholder="+39 ..."></div>
+        </div>
       </div>
     </div>
 
-    <label for="package_id">Package</label>
-    <select id="package_id" name="package_id" required>
-      <option value="">Select a package&hellip;</option>
-      @foreach ($packages as $package)
-        <option value="{{ $package->id }}" {{ old('package_id') == $package->id ? 'selected' : '' }}>
-          {{ $package->name }} &mdash; ${{ number_format($package->price(), 2) }}
-          ({{ $package->duration_months == 1 ? 'monthly' : $package->duration_months.' months' }})
-        </option>
-      @endforeach
-    </select>
-    @error('package_id')<div class="err">{{ $message }}</div>@enderror
-    @if ($packages->isEmpty())
-      <div class="err">You have no active packages yet. <a href="{{ route('packages.create') }}" style="text-decoration:underline;">Create one first</a>.</div>
-    @endif
-
-    <label for="joined_on">Join date</label>
-    <input id="joined_on" name="joined_on" type="date" value="{{ old('joined_on', now()->toDateString()) }}" required>
-    @error('joined_on')<div class="err">{{ $message }}</div>@enderror
-
-    <label>Liability waiver signature (optional &mdash; leave blank to print &amp; sign on paper instead)</label>
-    <canvas id="signature-pad" width="500" height="150" style="border:1px solid var(--border-strong); border-radius:10px; width:100%; max-width:500px; touch-action:none; background:#fff;"></canvas>
-    <div style="margin-top:6px;">
-      <button type="button" id="clear-signature" class="btn btn-ghost" style="padding:6px 12px;">Clear</button>
+    <div class="form-section">
+      <h3>Membership</h3>
+      <p>Pick the package they're paying for today.</p>
+      <div class="choice-grid @error('package_id') has-error @enderror" role="radiogroup" aria-label="Package">
+        @foreach ($packages as $i => $p)
+          <label class="choice">
+            <input type="radio" name="package_id" value="{{ $p->id }}" {{ (string) old('package_id', $packages->count() === 1 ? $p->id : '') === (string) $p->id ? 'checked' : '' }} required>
+            <span class="box">
+              <b>{{ $p->name }}</b>
+              <span class="price">{{ \App\Support\Money::format($p->price()) }}</span>
+              <small>{{ $p->duration_months == 1 ? 'Renews every month' : $p->duration_months.' months, paid upfront' }}</small>
+            </span>
+          </label>
+        @endforeach
+      </div>
+      @error('package_id')<span class="error mt-2">Please choose a package.</span>@enderror
+      <div class="fields mt-4">
+        <div class="field @error('joined_on') has-error @enderror">
+          <label class="label" for="joined_on">Start date</label>
+          <input class="input" id="joined_on" type="date" name="joined_on" value="{{ old('joined_on', now()->toDateString()) }}" required>
+          @error('joined_on')<span class="error">{{ $message }}</span>@enderror
+        </div>
+      </div>
     </div>
-    <input type="hidden" name="signature_data_url" id="signature_data_url">
 
-    <button type="submit" class="btn btn-primary" style="margin-top:18px;" {{ $packages->isEmpty() ? 'disabled' : '' }}>Enroll Member</button>
+    <div class="form-section">
+      <h3>Liability waiver</h3>
+      <p>Ask the member to sign below with a finger or mouse, or leave it empty to print the waiver and sign on paper.</p>
+      <div class="sig-pad" data-signature-pad="#signature_data_url">
+        <canvas aria-label="Signature area"></canvas>
+        <span class="hint" data-text="Sign above this line">Sign above this line</span>
+        <button type="button" class="btn btn-secondary btn-sm sig-clear" data-clear><x-icon name="refresh" :size="15" /> Clear</button>
+      </div>
+      <input type="hidden" name="signature_data_url" id="signature_data_url">
+    </div>
+
+    <div class="form-actions">
+      <a href="{{ route('members.index') }}" class="btn btn-secondary">Cancel</a>
+      <button type="submit" class="btn btn-primary"><x-icon name="check" :size="17" /> Enroll member</button>
+    </div>
   </form>
+
+  <aside class="stack" data-animate style="--i:2">
+    <div class="card card-pad">
+      <h3 style="font-size:15px">What happens next</h3>
+      <div class="list" style="margin:12px -22px -10px">
+        <div class="list-item"><span class="icon-chip"><x-icon name="pen" :size="17" /></span><div class="grow"><b>Waiver saved</b><small>PDF with their signature, emailed if you add an email</small></div></div>
+        <div class="list-item"><span class="icon-chip teal"><x-icon name="id-card" :size="17" /></span><div class="grow"><b>Membership card</b><small>Your logo and a QR code, ready to print</small></div></div>
+        <div class="list-item"><span class="icon-chip green"><x-icon name="receipt" :size="17" /></span><div class="grow"><b>Invoice and payment</b><small>Recorded in your accounts automatically</small></div></div>
+        <div class="list-item"><span class="icon-chip amber"><x-icon name="calendar" :size="17" /></span><div class="grow"><b>Next due date</b><small>Tracked, so late payers show up in Defaulters</small></div></div>
+      </div>
+    </div>
+  </aside>
 </div>
-
-<script>
-(function () {
-  var canvas = document.getElementById('signature-pad');
-  var ctx = canvas.getContext('2d');
-  var drawing = false;
-  var hasDrawn = false;
-
-  function pos(e) {
-    var rect = canvas.getBoundingClientRect();
-    var scaleX = canvas.width / rect.width;
-    var scaleY = canvas.height / rect.height;
-    var point = e.touches ? e.touches[0] : e;
-    return { x: (point.clientX - rect.left) * scaleX, y: (point.clientY - rect.top) * scaleY };
-  }
-
-  function start(e) {
-    drawing = true; hasDrawn = true;
-    var p = pos(e);
-    ctx.beginPath();
-    ctx.moveTo(p.x, p.y);
-    e.preventDefault();
-  }
-  function move(e) {
-    if (!drawing) return;
-    var p = pos(e);
-    ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.strokeStyle = '#10131f';
-    ctx.lineTo(p.x, p.y);
-    ctx.stroke();
-    e.preventDefault();
-  }
-  function end() { drawing = false; }
-
-  canvas.addEventListener('mousedown', start);
-  canvas.addEventListener('mousemove', move);
-  window.addEventListener('mouseup', end);
-  canvas.addEventListener('touchstart', start);
-  canvas.addEventListener('touchmove', move);
-  canvas.addEventListener('touchend', end);
-
-  document.getElementById('clear-signature').addEventListener('click', function () {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    hasDrawn = false;
-  });
-
-  document.getElementById('enroll-form').addEventListener('submit', function () {
-    if (hasDrawn) {
-      document.getElementById('signature_data_url').value = canvas.toDataURL('image/png');
-    }
-  });
-})();
-</script>
+@endif
 @endsection

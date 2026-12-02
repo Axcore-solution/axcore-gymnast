@@ -3,54 +3,60 @@
 <head>
 <meta charset="utf-8">
 <style>
-    body { font-family: sans-serif; font-size: 12px; color: #1b1b18; line-height: 1.5; }
-    h1 { font-size: 18px; margin-bottom: 2px; }
-    .sub { color: #706f6c; margin-bottom: 20px; }
-    .sign-block { margin-top: 40px; display: flex; justify-content: space-between; }
-    .sign-line { border-top: 1px solid #1b1b18; width: 220px; padding-top: 4px; font-size: 10px; }
-    .signature-img { height: 50px; display: block; margin-bottom: 4px; }
-    .footer { margin-top: 40px; font-size: 9px; color: #a1a09a; text-align: center; }
+@include('core-saas::pdf.partials.doc-styles')
+.clause{margin-top:3.2mm;font-size:8.4pt;line-height:12.5pt;color:#2b3147}
+.clause b{color:#10142a}
+.sign td{vertical-align:bottom}
+.sigbox{height:22mm;border-bottom:.35mm solid #10142a}
+.sigbox img{height:18mm;width:auto}
+.signote{font-size:6.8pt;line-height:9pt;color:#8a90a6;margin-top:1.2mm}
 </style>
 </head>
 <body>
-    <h1>{{ $organization->name }} &ndash; Liability Waiver and Release</h1>
-    <div class="sub">Member: {{ $member->name }} &middot; Joined: {{ $member->joined_on->format('M j, Y') }}</div>
+@include('core-saas::pdf.partials.doc-header', [
+  'docTitle' => 'Liability Waiver',
+  'docLines' => ['Member '.$member->code(), 'Joined '.$member->joined_on->format('M j, Y')],
+  'badge' => $member->waiver_signed_at ? ['text' => 'SIGNED', 'tone' => 'ok'] : ['text' => 'TO BE SIGNED', 'tone' => 'warn'],
+])
 
-    <p>In consideration of being permitted to use the facilities and services of {{ $organization->name }}
-    ("the Gym"), I, the undersigned member, acknowledge and agree to the following:</p>
+<table style="margin-top:8mm">
+  <tr>
+    <td style="width:50%;padding-right:3mm">
+      <div class="panel">
+        <div class="lbl">Member</div>
+        <div style="font-size:10pt;line-height:13pt;font-weight:600;margin-top:1mm">{{ $member->name }}</div>
+        <div class="muted" style="font-size:7.8pt;line-height:10.5pt">{{ implode('  ·  ', array_filter([$member->email, $member->phone])) ?: 'No contact details on file' }}</div>
+      </div>
+    </td>
+    <td style="width:50%;padding-left:3mm">
+      <div class="panel">
+        <div class="lbl">Membership</div>
+        <div style="font-size:10pt;line-height:13pt;font-weight:600;margin-top:1mm">{{ $member->package?->name ?? 'No package' }}</div>
+        <div class="muted" style="font-size:7.8pt;line-height:10.5pt">Start {{ $member->package_starts_on?->format('M j, Y') ?? $member->joined_on->format('M j, Y') }}@if ($member->package_ends_on) · ends {{ $member->package_ends_on->format('M j, Y') }}@endif</div>
+      </div>
+    </td>
+  </tr>
+</table>
 
-    <p>1. I understand that participation in physical exercise and the use of gym equipment carries inherent
-    risks of injury, and I voluntarily assume all such risks.</p>
+<div class="section-title">Release of liability</div>
+<div class="clause">In consideration of being allowed to use the facilities, equipment and services of <b>{{ $org->name }}</b> ("the Gym"), I, the member named above, acknowledge and agree to the following.</div>
+<div class="clause"><b>1. Assumption of risk.</b> I understand that physical exercise and the use of gym equipment carry an inherent risk of injury. I take part voluntarily and accept these risks.</div>
+<div class="clause"><b>2. Release.</b> I release and hold harmless {{ $org->name }}, its owners, staff and instructors from any claim, liability or damage arising from my use of the facility, except where caused by gross negligence or wilful misconduct.</div>
+<div class="clause"><b>3. Fitness to train.</b> I confirm that I am physically able to take part in gym activities, or that I have consulted a doctor where needed, and I will follow the posted safety rules and staff instructions.</div>
+<div class="clause"><b>4. Membership terms.</b> My package and payment terms were explained to me before enrolling. Invoices for my payments are provided separately.</div>
+<div class="clause"><b>5. Personal data.</b> I agree that {{ $org->name }} may keep the details on this form to manage my membership.</div>
 
-    <p>2. I release and hold harmless {{ $organization->name }}, its owners, staff, and instructors from any
-    claims, liabilities, or damages arising from my use of the facility, except where caused by gross
-    negligence or willful misconduct.</p>
-
-    <p>3. I confirm that I am physically fit to participate in gym activities, or have consulted a physician
-    where necessary, and that I will follow all posted safety rules and staff instructions.</p>
-
-    <p>4. I understand my membership package and payment terms were explained to me before enrollment, and
-    that an invoice for my enrollment payment has been (or will be) provided separately.</p>
-
-    <div class="sign-block">
-        <div>
-            @if ($member->waiver_signature_path)
-                <img src="{{ $member->waiver_signature_path }}" class="signature-img" alt="Signature">
-            @endif
-            <div class="sign-line">
-                Member signature
-                @if ($member->waiver_signed_at)
-                    &middot; signed {{ $member->waiver_signed_at->format('M j, Y g:ia') }}
-                @else
-                    &middot; sign and return to {{ $organization->name }}
-                @endif
-            </div>
-        </div>
-        <div>
-            <div class="sign-line" style="margin-top:54px;">Date</div>
-        </div>
-    </div>
-
-    <div class="footer">{{ config('core-saas.branding.footer') }}</div>
+<table class="sign" style="margin-top:14mm">
+  <tr>
+    <td style="width:58%;padding-right:8mm">
+      <div class="sigbox">@if ($signature)<img src="{{ $signature }}" alt="Signature">@endif</div>
+      <div class="signote">Member signature{{ $member->waiver_signed_at ? ' · signed electronically on '.$member->waiver_signed_at->format('M j, Y \a\t g:i A') : '' }}</div>
+    </td>
+    <td>
+      <div class="sigbox" style="height:auto;padding-bottom:1mm;font-size:9pt;line-height:12pt">{{ $member->waiver_signed_at?->format('M j, Y') ?? '' }}</div>
+      <div class="signote">Date</div>
+    </td>
+  </tr>
+</table>
 </body>
 </html>

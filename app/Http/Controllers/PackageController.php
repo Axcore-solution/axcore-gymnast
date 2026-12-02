@@ -11,7 +11,8 @@ class PackageController extends Controller
 {
     public function index(): View
     {
-        $packages = Package::orderBy('name')->get();
+        $packages = Package::withCount(['members as active_count' => fn ($q) => $q->where('status', 'active')])
+            ->orderByDesc('active')->orderBy('name')->get();
 
         return view('packages.index', compact('packages'));
     }
@@ -26,7 +27,7 @@ class PackageController extends Controller
         $data = $this->validated($request);
         Package::create($data);
 
-        return redirect()->route('packages.index')->with('status', 'Package created.');
+        return redirect()->route('packages.index')->with('status', 'Package created')->with('status_detail', $data['name'].' is ready to use when enrolling members.');
     }
 
     public function edit(Package $package): View
@@ -38,21 +39,22 @@ class PackageController extends Controller
     {
         $package->update($this->validated($request));
 
-        return redirect()->route('packages.index')->with('status', 'Package updated.');
+        return redirect()->route('packages.index')->with('status', 'Package updated');
     }
 
     public function destroy(Package $package): RedirectResponse
     {
-        $package->update(['active' => false]);
+        $package->update(['active' => ! $package->active]);
 
-        return redirect()->route('packages.index')->with('status', 'Package deactivated.');
+        return redirect()->route('packages.index')->with('status', $package->active ? 'Package reactivated' : 'Package archived')
+            ->with('status_detail', $package->active ? null : 'Existing members keep it; it is hidden when enrolling new members.');
     }
 
     protected function validated(Request $request): array
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
-            'price' => ['required', 'numeric', 'min:0'],
+            'price' => ['required', 'numeric', 'min:0', 'max:1000000'],
             'duration_months' => ['required', 'integer', 'min:1', 'max:36'],
         ]);
 
@@ -60,7 +62,6 @@ class PackageController extends Controller
             'name' => $data['name'],
             'price_cents' => (int) round($data['price'] * 100),
             'duration_months' => $data['duration_months'],
-            'active' => true,
         ];
     }
 }
