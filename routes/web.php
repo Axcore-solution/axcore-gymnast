@@ -1,6 +1,17 @@
 <?php
 
+use App\Http\Controllers\AccountingController;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\CardController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DefaulterController;
 use App\Http\Controllers\DemoRequestController;
+use App\Http\Controllers\InstructorController;
+use App\Http\Controllers\InvoiceController;
+use App\Http\Controllers\MemberController;
+use App\Http\Controllers\OrganizationSettingsController;
+use App\Http\Controllers\PackageController;
+use App\Http\Controllers\WaiverController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -8,3 +19,44 @@ Route::get('/', function () {
 });
 
 Route::post('/demo-requests', [DemoRequestController::class, 'store'])->name('demo-requests.store');
+
+Route::get('/login', [LoginController::class, 'show'])->name('login')->middleware('guest');
+Route::post('/login', [LoginController::class, 'store'])->middleware('guest');
+Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
+
+// NOTE: 'subscription.active' is intentionally left off this group until the billing/PayPal
+// pages exist (it redirects to a 'billing.index' route that is not built yet) - add it back in
+// once that route is live, so a lapsed trial doesn't crash the whole app with a RouteNotFoundException.
+Route::middleware(['auth', 'tenant'])->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'show'])->name('dashboard');
+
+    Route::get('/members', [MemberController::class, 'index'])->name('members.index');
+    Route::get('/members/create', [MemberController::class, 'create'])->name('members.create');
+    Route::post('/members', [MemberController::class, 'store'])->name('members.store');
+    Route::get('/members/{member}', [MemberController::class, 'show'])->name('members.show');
+    Route::post('/members/{member}/record-payment', [MemberController::class, 'recordPaymentAction'])->name('members.record-payment');
+    Route::post('/members/{member}/cancel', [MemberController::class, 'cancel'])->name('members.cancel');
+    Route::get('/members/{member}/waiver', [WaiverController::class, 'show'])->name('members.waiver');
+    Route::get('/members/{member}/card', [CardController::class, 'show'])->name('members.card');
+
+    Route::resource('packages', PackageController::class)->except(['show']);
+
+    Route::get('/instructors', [InstructorController::class, 'index'])->name('instructors.index');
+    Route::get('/instructors/create', [InstructorController::class, 'create'])->name('instructors.create');
+    Route::post('/instructors', [InstructorController::class, 'store'])->name('instructors.store');
+    Route::get('/instructors/{instructor}/edit', [InstructorController::class, 'edit'])->name('instructors.edit');
+    Route::put('/instructors/{instructor}', [InstructorController::class, 'update'])->name('instructors.update');
+    Route::delete('/instructors/{instructor}', [InstructorController::class, 'destroy'])->name('instructors.destroy');
+    Route::post('/instructors/{instructor}/record-pay', [InstructorController::class, 'recordPay'])->name('instructors.record-pay');
+
+    Route::get('/accounting', [AccountingController::class, 'index'])->name('accounting.index');
+    Route::post('/accounting/expenses', [AccountingController::class, 'storeExpense'])->name('accounting.expenses.store');
+    Route::get('/accounting/report', [AccountingController::class, 'report'])->name('accounting.report');
+
+    Route::get('/defaulters', [DefaulterController::class, 'index'])->name('defaulters.index');
+
+    Route::get('/invoices/{transaction}', [InvoiceController::class, 'show'])->name('invoices.show');
+
+    Route::get('/settings', [OrganizationSettingsController::class, 'edit'])->name('settings.edit');
+    Route::put('/settings', [OrganizationSettingsController::class, 'update'])->name('settings.update');
+});
