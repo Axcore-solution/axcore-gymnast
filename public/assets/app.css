@@ -105,7 +105,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .app-footer a:hover{color:var(--indigo-600)}
 
 /* ---------- Page header ---------- */
-.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.page-head{position:relative;z-index:30;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
 .page-head h1{font-size:25px;line-height:1.2}
 .page-head p{margin-top:4px;color:var(--ink-500);font-size:14px}
 .page-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
