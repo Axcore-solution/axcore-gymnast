@@ -5,10 +5,20 @@ namespace App\Models;
 use Axcore\CoreSaas\Concerns\BelongsToOrganization;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Spatie\Activitylog\LogOptions;
+use Spatie\Activitylog\Traits\LogsActivity;
 
 class Member extends Model
 {
-    use BelongsToOrganization;
+    use BelongsToOrganization, LogsActivity;
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->logOnly(['name', 'email', 'phone', 'package_id', 'status', 'next_due_on', 'package_ends_on'])
+            ->logOnlyDirty()
+            ->dontSubmitEmptyLogs();
+    }
 
     protected $fillable = [
         'organization_id', 'package_id', 'name', 'email', 'phone',

@@ -18,10 +18,12 @@ Route::get('/', function () {
     return view('landing');
 });
 
-Route::post('/demo-requests', [DemoRequestController::class, 'store'])->name('demo-requests.store');
+Route::post('/demo-requests', [DemoRequestController::class, 'store'])
+    ->name('demo-requests.store')
+    ->middleware('throttle:10,1');
 
 Route::get('/login', [LoginController::class, 'show'])->name('login')->middleware('guest');
-Route::post('/login', [LoginController::class, 'store'])->middleware('guest');
+Route::post('/login', [LoginController::class, 'store'])->middleware(['guest', 'throttle:10,1']);
 Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 
 // NOTE: 'subscription.active' is intentionally left off this group until the billing/PayPal
