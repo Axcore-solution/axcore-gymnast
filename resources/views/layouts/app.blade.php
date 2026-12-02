@@ -82,7 +82,7 @@
         </span>
       </a>
       <a class="made-by" href="https://axcore.org" target="_blank" rel="noopener">
-        <img src="/assets/brand/axcore-logo-white.png" alt="" width="40" height="14"> Built by Axcore Solutions
+        <img src="/assets/brand/axcore-mark-white.png" alt="" width="18" height="18"> Built by Axcore Solutions
       </a>
     </div>
   </aside>

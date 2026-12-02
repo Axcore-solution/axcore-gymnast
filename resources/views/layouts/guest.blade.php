@@ -25,7 +25,7 @@
       <div><span class="ic">{!! \App\Support\Icons::svg('id-card', 18) !!}</span>Branded cards with QR, invoices and reports</div>
     </div>
     <div class="made">
-      <img src="/assets/brand/axcore-logo-white.png" alt="" width="46" height="16">
+      <img src="/assets/brand/axcore-mark-white.png" alt="" width="20" height="20">
       <span>Gymnast is built by <a href="https://axcore.org" target="_blank" rel="noopener">Axcore Solutions</a></span>
     </div>
   </section>

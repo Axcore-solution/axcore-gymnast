@@ -72,7 +72,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .gym-card b{display:block;font-size:13.5px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
 .gym-card small{font-size:11.5px;color:rgba(255,255,255,.55)}
 .made-by{display:flex;align-items:center;gap:8px;margin-top:12px;padding:0 6px;font-size:11.5px;color:rgba(255,255,255,.42);transition:color .2s}
-.made-by img{height:14px;width:auto;opacity:.7}
+.made-by img{height:18px;width:18px;opacity:.75}
 .made-by:hover{color:rgba(255,255,255,.8)}
 
 .main{min-width:0;display:flex;flex-direction:column}
@@ -397,7 +397,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .auth-points div{display:flex;align-items:center;gap:12px;font-size:14.5px;color:rgba(255,255,255,.88)}
 .auth-points .ic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);color:var(--teal-400)}
 .auth-art .made{display:flex;align-items:center;gap:10px;margin-top:40px;font-size:12.5px;color:rgba(255,255,255,.5)}
-.auth-art .made img{height:16px;width:auto;opacity:.85}
+.auth-art .made img{height:20px;width:20px;opacity:.85}
 .auth-art .made a:hover{color:#fff}
 .auth-main{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:40px 24px}
 .auth-card{width:100%;max-width:400px}
@@ -446,10 +446,11 @@ button,input,select,textarea{font:inherit;color:inherit}
 @media (max-width:1200px){.grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-main{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:1023px){
   .shell{grid-template-columns:minmax(0,1fr)}
-  .sidebar{position:fixed;left:0;top:0;bottom:0;width:min(300px,86vw);transform:translateX(-104%);transition:transform .32s var(--ease);box-shadow:var(--shadow-lg)}
+  .sidebar{position:fixed;left:0;top:0;bottom:0;width:min(300px,86vw);transform:translateX(-104%);transition:transform .32s var(--ease);box-shadow:var(--shadow-lg);z-index:60}
+  .topbar-actions{margin-left:auto}
   body.drawer-open .sidebar{transform:none}
   .sidebar .menu-close{display:inline-flex !important}
-  .drawer-backdrop{display:block;position:fixed;inset:0;z-index:35;background:rgba(8,11,28,.5);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+  .drawer-backdrop{display:block;position:fixed;inset:0;z-index:55;background:rgba(8,11,28,.5);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
   body.drawer-open .drawer-backdrop{opacity:1;visibility:visible}
   .topbar{padding:0 16px;height:62px;gap:10px}
   .topbar .menu-btn{display:inline-flex}
