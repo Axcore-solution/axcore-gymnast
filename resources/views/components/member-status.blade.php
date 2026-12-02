@@ -1,10 +1,10 @@
 @props(['member'])
 @php
   [$cls, $text] = match ($member->uiStatus()) {
-      'cancelled' => ['badge-neutral', 'Cancelled'],
-      'overdue' => ['badge-danger', 'Overdue'],
-      'expiring' => ['badge-warning', 'Expiring soon'],
-      default => ['badge-success', 'Active'],
+      'cancelled' => ['badge-neutral', __('Cancelled')],
+      'overdue' => ['badge-danger', __('Overdue')],
+      'expiring' => ['badge-warning', __('Expiring soon')],
+      default => ['badge-success', __('Active')],
   };
 @endphp
 <span class="badge {{ $cls }}">{{ $text }}</span>

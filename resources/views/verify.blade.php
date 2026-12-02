@@ -31,7 +31,7 @@
     @endif
     <div class="gym">{{ $org->name }}</div>
     <div class="status {{ $valid ? 'ok' : 'no' }}">{!! \App\Support\Icons::svg($valid ? 'check' : 'x', 38, 2.6) !!}</div>
-    <h1>{{ $valid ? 'Active member' : 'Membership not active' }}</h1>
+    <h1>{{ $valid ? __('Active member') : __('Membership not active') }}</h1>
     <p class="who">{{ $displayName }} · {{ $member->code() }}</p>
     <dl class="dl">
       <dt>{{ __('Member since') }}</dt><dd>{{ \App\Support\Fmt::date($member->joined_on) }}</dd>

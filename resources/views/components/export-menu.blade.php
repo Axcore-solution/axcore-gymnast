@@ -1,8 +1,8 @@
-@props(['dataset', 'params' => [], 'label' => 'Export'])
+@props(['dataset', 'params' => [], 'label' => null])
 @php $base = ['dataset' => $dataset] + array_filter($params, fn ($v) => $v !== null && $v !== ''); @endphp
 <div class="dropdown">
   <button type="button" class="btn btn-secondary" data-dropdown-toggle>
-    <x-icon name="download" :size="16" /> {{ $label }} <x-icon name="chevron-down" :size="15" />
+    <x-icon name="download" :size="16" /> {{ $label ?? __('Export') }} <x-icon name="chevron-down" :size="15" />
   </button>
   <div class="menu" role="menu">
     <div class="hd">{{ __('Export this list') }}</div>
