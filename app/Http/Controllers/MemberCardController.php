@@ -35,9 +35,9 @@ class MemberCardController extends Controller
             'holder_name' => $member->name,
             'code' => $member->code(),
             'subtitle' => $member->package?->name,
-            'valid_label' => $fixed ? 'Valid thru' : 'Member since',
-            'valid_value' => $fixed ? $member->package_ends_on->format('m/Y') : $member->joined_on->format('M Y'),
-            'since' => $member->joined_on->format('M j, Y'),
+            'valid_label' => $fixed ? __('Valid thru') : __('Member since'),
+            'valid_value' => $fixed ? $member->package_ends_on->format('m/Y') : \App\Support\Fmt::monthYear($member->joined_on),
+            'since' => \App\Support\Fmt::date($member->joined_on),
             'qr_url' => route('verify', $member->card_token),
         ];
     }

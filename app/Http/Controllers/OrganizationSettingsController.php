@@ -4,12 +4,15 @@ namespace App\Http\Controllers;
 
 use Axcore\CoreSaas\Pdf\CardBuilder;
 use Axcore\CoreSaas\Support\Color;
+use Axcore\CoreSaas\Support\Currencies;
+use Axcore\CoreSaas\Support\Locales;
 use Axcore\CoreSaas\Support\Tenant;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class OrganizationSettingsController extends Controller
@@ -23,10 +26,10 @@ class OrganizationSettingsController extends Controller
         $sample = [
             'holder_name' => 'Alex Morgan',
             'code' => mb_strtoupper(mb_substr(preg_replace('/[^\pL]/u', '', $org->name) ?: 'GY', 0, 2)).'-0042',
-            'subtitle' => 'Monthly membership',
-            'valid_label' => 'Member since',
-            'valid_value' => now()->format('M Y'),
-            'since' => now()->format('M j, Y'),
+            'subtitle' => __('Monthly membership'),
+            'valid_label' => __('Member since'),
+            'valid_value' => \App\Support\Fmt::monthYear(now()),
+            'since' => \App\Support\Fmt::date(now()),
             'qr_url' => url('/'),
         ];
 
@@ -45,6 +48,8 @@ class OrganizationSettingsController extends Controller
             'brand_color' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'logo' => ['nullable', 'file', 'image', 'mimes:png,jpg,jpeg,webp', 'max:4096', 'dimensions:min_width=40,min_height=40,max_width=6000,max_height=6000'],
             'remove_logo' => ['nullable', 'boolean'],
+            'locale' => ['required', Rule::in(Locales::codes())],
+            'currency' => ['required', Rule::in(Currencies::codes())],
         ]);
 
         $update = [
@@ -52,6 +57,8 @@ class OrganizationSettingsController extends Controller
             'billing_email' => $data['billing_email'] ?? null,
             'address' => $data['address'] ?? null,
             'phone' => $data['phone'] ?? null,
+            'locale' => $data['locale'],
+            'currency' => $data['currency'],
             'brand_color' => isset($data['brand_color']) ? Color::normalize($data['brand_color'], $org->brandColor()) : $org->brand_color,
         ];
 
@@ -61,7 +68,7 @@ class OrganizationSettingsController extends Controller
                 $this->deleteOldLogo($org->logoDiskPath());
                 $update['logo_path'] = $path;
             } else {
-                return back()->withInput()->with('error', 'That image could not be read. Please upload a PNG or JPG logo.');
+                return back()->withInput()->with('error', __('That image could not be read. Please upload a PNG or JPG logo.'));
             }
         } elseif ($request->boolean('remove_logo')) {
             $this->deleteOldLogo($org->logoDiskPath());
@@ -70,7 +77,17 @@ class OrganizationSettingsController extends Controller
 
         $org->update($update);
 
-        return redirect()->route('settings.edit')->with('status', 'Gym profile saved')->with('status_detail', 'Cards, invoices and reports now use these details.');
+        return redirect()->route('settings.edit')->withCookie(cookie('lang', $data['locale'], 60 * 24 * 365))
+            ->with('status', __('Gym profile saved'))->with('status_detail', __('Cards, invoices and reports now use these details.'));
+    }
+
+    /** Saves the interface language for this gym and remembers it in a cookie. */
+    public function language(string $code): RedirectResponse
+    {
+        abort_unless(Locales::valid($code), 404);
+        Tenant::current()?->update(['locale' => $code]);
+
+        return back(fallback: route('dashboard'))->withCookie(cookie('lang', $code, 60 * 24 * 365));
     }
 
     /**

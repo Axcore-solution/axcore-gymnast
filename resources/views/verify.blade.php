@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ \Axcore\CoreSaas\Support\Locales::htmlLang() }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0a0e23">
-<title>Membership check · {{ $org->name }}</title>
+<title>{{ __('Membership check') }} · {{ $org->name }}</title>
 <link rel="icon" href="/assets/brand/favicon.ico" sizes="any">
 <link rel="stylesheet" href="/assets/app.css?v={{ $assetVersion }}">
 <style>
@@ -34,16 +34,17 @@
     <h1>{{ $valid ? 'Active member' : 'Membership not active' }}</h1>
     <p class="who">{{ $displayName }} · {{ $member->code() }}</p>
     <dl class="dl">
-      <dt>Member since</dt><dd>{{ $member->joined_on->format('M j, Y') }}</dd>
+      <dt>{{ __('Member since') }}</dt><dd>{{ \App\Support\Fmt::date($member->joined_on) }}</dd>
       @if ($member->package_ends_on)
-        <dt>Valid thru</dt><dd>{{ $member->package_ends_on->format('M j, Y') }}</dd>
+        <dt>{{ __('Valid thru') }}</dt><dd>{{ \App\Support\Fmt::date($member->package_ends_on) }}</dd>
       @endif
-      <dt>Checked</dt><dd>{{ now()->format('M j, Y · g:i A') }}</dd>
+      <dt>{{ __('Checked') }}</dt><dd>{{ \App\Support\Fmt::dateTime(now()) }}</dd>
     </dl>
     @if (! $valid)
-      <p class="muted mt-4" style="font-size:13px">Please speak to the front desk at {{ $org->name }}.</p>
+      <p class="muted mt-4" style="font-size:13px">{{ __('Please speak to the front desk at :org.', ['org' => $org->name]) }}</p>
     @endif
-    <p class="made">Verified by Gymnast · Powered by <a href="https://axcore.org" target="_blank" rel="noopener">Axcore Solutions</a></p>
+    <p class="made">{{ __('Verified by Gymnast · Powered by') }} <a href="https://axcore.org" target="_blank" rel="noopener">Axcore Solutions</a></p>
   </main>
+@include('partials.lang-inline')
 </body>
 </html>

@@ -40,7 +40,7 @@ class InstructorController extends Controller
     {
         $instructor = Instructor::create($this->validated($request) + ['active' => true]);
 
-        return redirect()->route('instructors.index')->with('status', $instructor->name.' added to your team');
+        return redirect()->route('instructors.index')->with('status', __(':name added to your team', ['name' => $instructor->name]));
     }
 
     public function edit(Instructor $instructor): View
@@ -52,14 +52,14 @@ class InstructorController extends Controller
     {
         $instructor->update($this->validated($request));
 
-        return redirect()->route('instructors.index')->with('status', 'Instructor updated');
+        return redirect()->route('instructors.index')->with('status', __('Instructor updated'));
     }
 
     public function destroy(Instructor $instructor): RedirectResponse
     {
         $instructor->update(['active' => ! $instructor->active]);
 
-        return redirect()->route('instructors.index')->with('status', $instructor->active ? 'Instructor reactivated' : 'Instructor marked inactive');
+        return redirect()->route('instructors.index')->with('status', $instructor->active ? __('Instructor reactivated') : __('Instructor marked inactive'));
     }
 
     /** Records this instructor's pay as a salary expense, so payroll shows up in the accounts. */
@@ -75,8 +75,8 @@ class InstructorController extends Controller
         ]);
 
         return redirect()->route('instructors.index')
-            ->with('status', 'Pay recorded for '.$instructor->name)
-            ->with('status_detail', Money::format($instructor->pay()).' added to this month\'s salary expenses.');
+            ->with('status', __('Pay recorded for :name', ['name' => $instructor->name]))
+            ->with('status_detail', __(":amount added to this month's salary expenses.", ['amount' => Money::format($instructor->pay())]));
     }
 
     protected function validated(Request $request): array

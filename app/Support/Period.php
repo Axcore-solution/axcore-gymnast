@@ -37,10 +37,10 @@ final class Period
     public function label(): string
     {
         if (! $this->from) {
-            return 'All time';
+            return __('All time');
         }
 
-        return self::OPTIONS[$this->key].' ('.$this->from->format('M j, Y').' to '.$this->to->format('M j, Y').')';
+        return __(':period (:from to :to)', ['period' => __(self::OPTIONS[$this->key]), 'from' => Fmt::date($this->from), 'to' => Fmt::date($this->to)]);
     }
 
     /** Applies the range to a query on the given date column. */

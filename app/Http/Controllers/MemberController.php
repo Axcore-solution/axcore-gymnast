@@ -118,8 +118,8 @@ class MemberController extends Controller
         }
 
         return redirect()->route('members.show', $member)
-            ->with('status', $member->name.' is enrolled')
-            ->with('status_detail', 'Waiver, membership card and invoice are ready below.');
+            ->with('status', __(':name is enrolled', ['name' => $member->name]))
+            ->with('status_detail', __('Waiver, membership card and invoice are ready below.'));
     }
 
     public function show(Member $member, CardBuilder $cards): View
@@ -136,7 +136,7 @@ class MemberController extends Controller
     public function recordPaymentAction(Member $member): RedirectResponse
     {
         if (! $member->package) {
-            return back()->with('error', 'This member has no package to bill.');
+            return back()->with('error', __('This member has no package to bill.'));
         }
 
         DB::transaction(function () use ($member) {
@@ -155,21 +155,21 @@ class MemberController extends Controller
             $member->save();
         });
 
-        return back()->with('status', 'Payment recorded')->with('status_detail', 'Next due '.$member->next_due_on->format('M j, Y').'. The invoice is in the payment history.');
+        return back()->with('status', __('Payment recorded'))->with('status_detail', __('Next due :date. The invoice is in the payment history.', ['date' => \App\Support\Fmt::date($member->next_due_on)]));
     }
 
     public function cancel(Member $member): RedirectResponse
     {
         $member->update(['status' => 'cancelled']);
 
-        return back()->with('status', 'Membership cancelled');
+        return back()->with('status', __('Membership cancelled'));
     }
 
     public function reactivate(Member $member): RedirectResponse
     {
         $member->update(['status' => 'active']);
 
-        return back()->with('status', 'Membership reactivated')->with('status_detail', 'Record a payment to move the next due date forward.');
+        return back()->with('status', __('Membership reactivated'))->with('status_detail', __('Record a payment to move the next due date forward.'));
     }
 
     private function storeSignature(Member $member, ?string $dataUrl): void

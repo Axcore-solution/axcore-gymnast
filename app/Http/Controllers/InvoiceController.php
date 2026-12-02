@@ -22,10 +22,10 @@ class InvoiceController extends Controller
         $pdf = $builder->build(Tenant::current(), [
             'invoice_number' => $number,
             'issued_on' => $transaction->occurred_on->toDateString(),
-            'billed_to' => $member?->name ?? 'Member',
+            'billed_to' => $member?->name ?? __('Member'),
             'billed_to_lines' => $member ? [$member->code(), $member->email, $member->phone] : [],
-            'lines' => [['description' => $transaction->description, 'amount' => $transaction->amount()]],
-            'status' => 'Paid',
+            'lines' => [['description' => \App\Support\Fmt::ledger($transaction->description), 'amount' => $transaction->amount()]],
+            'status' => __('Paid'),
         ]);
 
         return Pdf::respond($pdf, strtolower($number).'.pdf', download: $request->boolean('download'), pageNumbers: false);

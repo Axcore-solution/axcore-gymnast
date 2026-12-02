@@ -1,11 +1,51 @@
+@php
+  use Axcore\CoreSaas\Support\Currencies;
+  use Axcore\CoreSaas\Support\Locales;
+  $loc = Locales::current();
+  $cur = request()->attributes->get('display_currency', Currencies::DEFAULT);
+  $price = Currencies::price($cur);
+  $sym = Currencies::symbol($cur);
+  $usd = Currencies::price('USD');
+  $saving = Currencies::format(Currencies::PRICES[$cur][0] * 12 - Currencies::PRICES[$cur][1], $cur);
+  $site = 'https://gymnast.axcore.org';
+  $ogLocales = ['en_US' => 'en_US', 'en_GB' => 'en_GB', 'it' => 'it_IT', 'de' => 'de_DE', 'pt' => 'pt_PT'];
+  $faq = [
+    [__('How secure is our member and payment data?'), __("Gymnast is built and hosted to handle real member and payment data responsibly, with your gym's data kept separate from every other gym on the platform. We're happy to walk through the specifics of hosting and data handling during your demo.")],
+    [__('We currently run everything on spreadsheets. How hard is it to switch?'), __("Most of the work is entering your current members once. After that Gymnast takes over enrollment, waivers, ID cards and invoicing automatically, and we guide you through the setup during onboarding so you're not doing it alone.")],
+    [__('Can Gymnast handle more than one gym location?'), __("Each gym owner gets their own account. If you run multiple locations, tell us on your demo call and we'll work out with you how member and billing data should be organized across them.")],
+    [__('Can my instructors log in, or is this only for the owner?'), __("Instructors and staff are added to Gymnast so you can track their pay and role. We'll talk through what level of access makes sense for your team during the demo.")],
+    [__('What happens if we want to cancel?'), __("Gymnast is billed monthly or yearly with no lock-in beyond the billing period you choose. If you decide to cancel, it simply won't renew, and we'll help you with the process.")],
+    [__('Is there a free trial, or do I have to buy it first to try it?'), __("There's no self-serve free trial. Instead, you request a free demo and we either walk you through Gymnast live or give you a demo login, so you can see exactly how it works with your own packages and pricing before you decide.")],
+  ];
+  $incl = [__('Member enrollment with your own packages'), __('Waivers, ID cards and invoices, automatic'), __('Defaulters report and owner dashboard'), __('Instructor and staff pay management'), __('Accounting ledger, expenses and reports'), __('CSV, PDF and print exports')];
+  $features = [__('Member enrollment with your own packages and pricing'), __('Digital liability waivers signed on screen or on paper'), __('Branded membership ID cards with QR code'), __('Automatic invoices for every payment'), __('Instructor and staff pay management'), __('Accounting ledger, expenses and financial reports'), __('Defaulters and expiring-membership report'), __('Owner dashboard on phone and desktop')];
+  $ld = [
+    '@context' => 'https://schema.org', '@type' => 'SoftwareApplication', 'name' => 'Gymnast', 'applicationCategory' => 'BusinessApplication',
+    'applicationSubCategory' => __('Gym management software'), 'operatingSystem' => __('Web browser on desktop, tablet and mobile'),
+    'inLanguage' => Locales::htmlLang(), 'url' => $site.'/', 'image' => $site.'/assets/brand/og-image.png',
+    'description' => __('Gymnast is gym management software for gym and fitness studio owners: member enrollment with custom packages, digital liability waivers, branded membership ID cards with QR codes, automatic invoices, instructor pay, accounting and a defaulters report in one dashboard.'),
+    'featureList' => $features,
+    'offers' => [
+      ['@type' => 'Offer', 'name' => 'Gymnast '.__('Monthly'), 'price' => '29.00', 'priceCurrency' => 'USD', 'url' => $site.'/#pricing', 'priceSpecification' => ['@type' => 'UnitPriceSpecification', 'price' => '29.00', 'priceCurrency' => 'USD', 'referenceQuantity' => ['@type' => 'QuantitativeValue', 'value' => '1', 'unitCode' => 'MON']]],
+      ['@type' => 'Offer', 'name' => 'Gymnast '.__('Yearly'), 'price' => '299.00', 'priceCurrency' => 'USD', 'url' => $site.'/#pricing', 'priceSpecification' => ['@type' => 'UnitPriceSpecification', 'price' => '299.00', 'priceCurrency' => 'USD', 'referenceQuantity' => ['@type' => 'QuantitativeValue', 'value' => '1', 'unitCode' => 'ANN']]],
+    ],
+    'publisher' => ['@type' => 'Organization', 'name' => 'Axcore Solutions', 'url' => 'https://axcore.org', 'logo' => $site.'/assets/brand/axcore-logo.png', 'email' => 'mail@axcore.org', 'address' => ['@type' => 'PostalAddress', 'addressLocality' => 'Pontedera', 'postalCode' => '56025', 'addressCountry' => 'IT']],
+  ];
+  $ldFaq = ['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => array_map(fn ($x) => ['@type' => 'Question', 'name' => $x[0], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $x[1]]], $faq)];
+  $jf = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG;
+@endphp
 <!doctype html>
-<html lang="en" class="no-js">
+<html lang="{{ Locales::htmlLang() }}" class="no-js">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Gymnast: Gym Management Software | Axcore Solutions</title>
-<meta name="description" content="Run your gym from one dashboard: member enrollment, waivers, ID cards, invoices, payroll and accounting. From $29/mo. Request a free demo.">
-<link rel="canonical" href="https://gymnast.axcore.org/">
+<title>{{ __('Gymnast: Gym Management Software | Axcore Solutions') }}</title>
+<meta name="description" content="{{ __('Run your gym from one dashboard: member enrollment, waivers, ID cards, invoices, payroll and accounting. From :price/mo. Request a free demo.', ['price' => $price['monthly']]) }}">
+<link rel="canonical" href="{{ $site }}/">
+@foreach (Locales::ALL as $code => $row)
+<link rel="alternate" hreflang="{{ $row[2] }}" href="{{ $site }}/?lang={{ $code }}">
+@endforeach
+<link rel="alternate" hreflang="x-default" href="{{ $site }}/">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#090d22">
 <meta name="color-scheme" content="light">
@@ -14,18 +54,21 @@
 <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Gymnast by Axcore Solutions">
-<meta property="og:title" content="Gymnast: Gym Management Software">
-<meta property="og:description" content="Members, waivers, ID cards, invoices and accounting in one dashboard for your gym. From $29/month. Request a free demo.">
-<meta property="og:url" content="https://gymnast.axcore.org/">
-<meta property="og:image" content="https://gymnast.axcore.org/assets/brand/og-image.png">
+<meta property="og:title" content="{{ __('Gymnast: Gym Management Software') }}">
+<meta property="og:description" content="{{ __('Members, waivers, ID cards, invoices and accounting in one dashboard for your gym. From :price/month. Request a free demo.', ['price' => $price['monthly']]) }}">
+<meta property="og:url" content="{{ $site }}/">
+<meta property="og:image" content="{{ $site }}/assets/brand/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Gymnast, gym management software by Axcore Solutions">
-<meta property="og:locale" content="en_US">
+<meta property="og:image:alt" content="{{ __('Gymnast, gym management software by Axcore Solutions') }}">
+<meta property="og:locale" content="{{ $ogLocales[$loc] }}">
+@foreach ($ogLocales as $code => $og)@if ($code !== $loc)
+<meta property="og:locale:alternate" content="{{ $og }}">
+@endif @endforeach
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Gymnast: Gym Management Software">
-<meta name="twitter:description" content="Members, waivers, ID cards, invoices and accounting in one dashboard for your gym. From $29/month.">
-<meta name="twitter:image" content="https://gymnast.axcore.org/assets/brand/og-image.png">
+<meta name="twitter:title" content="{{ __('Gymnast: Gym Management Software') }}">
+<meta name="twitter:description" content="{{ __('Members, waivers, ID cards, invoices and accounting in one dashboard for your gym. From :price/month.', ['price' => $price['monthly']]) }}">
+<meta name="twitter:image" content="{{ $site }}/assets/brand/og-image.png">
 <link rel="preload" href="/assets/fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/poppins-latin-700.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.classList.replace('no-js','js')</script>
@@ -503,18 +546,42 @@ section{scroll-margin-top:70px}
   .js [data-reveal]{opacity:1;transform:none}
   .idc{transform:rotateX(6deg) rotateY(-10deg)}
 }
+.sw-group{display:none;align-items:center;gap:8px}
+.sw{position:relative}
+.sw summary{list-style:none;display:inline-flex;align-items:center;gap:6px;height:42px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.22);color:#fff;font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap;user-select:none}
+.sw summary::-webkit-details-marker{display:none}
+.sw summary .i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sw summary .car{width:13px;height:13px;opacity:.7}
+.sw summary .sym{font-weight:700}
+.sw[open] summary,.sw summary:hover{background:rgba(255,255,255,.1)}
+.hdr.scrolled .sw summary,.hdr.open .sw summary{color:var(--ink);border-color:var(--line2);background:#fff}
+.sw-menu{position:absolute;right:0;top:calc(100% + 8px);min-width:190px;padding:6px;border-radius:14px;background:#fff;border:1px solid var(--line);box-shadow:0 24px 50px -20px rgba(11,16,36,.45);z-index:80}
+.sw-menu a{display:flex;align-items:center;gap:8px;padding:9px 11px;border-radius:9px;font-size:14px;font-weight:550;color:var(--ink)}
+.sw-menu a:hover{background:rgba(11,16,36,.05)}
+.sw-menu a.on{color:var(--indigo);font-weight:700}
+.sw-menu a small{margin-left:auto;font-size:11px;color:var(--subtle)}
+.sw-menu .cn{font-weight:500;color:var(--muted);font-size:12.5px}
+.mpick{padding:14px 0 2px}
+.mpick .mlab{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--subtle);margin:6px 0}
+.mpick .pills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.mpick .pills a{padding:7px 12px;border-radius:999px;border:1px solid var(--line2);font-size:13px;font-weight:600;color:var(--ink);background:#fff}
+.mpick .pills a.on{background:var(--indigo);border-color:var(--indigo);color:#fff}
+.cur-note{margin:20px auto 0;max-width:62ch;text-align:center;font-size:13px;color:var(--muted)}
+.price .amt{font-size:clamp(34px,8vw,48px)}
+.ftr-bot{flex-wrap:wrap;gap:10px 18px}
+.ftr-bot nav{display:flex;flex-wrap:wrap;gap:6px 16px}
+@media (min-width:980px){.sw-group{display:flex}}
+@media (min-width:980px) and (max-width:1199px){.nav a{padding:9px 9px;font-size:14px}.hdr .login{display:none}.hdr .btn{padding:0 14px}.sw summary{padding:0 9px}}
+body{overflow-wrap:anywhere}
+h1,h2,h3{hyphens:auto;-webkit-hyphens:auto}
 </style>
-@verbatim
-<script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Gymnast","applicationCategory":"BusinessApplication","applicationSubCategory":"Gym management software","operatingSystem":"Web browser on desktop, tablet and mobile","url":"https://gymnast.axcore.org/","image":"https://gymnast.axcore.org/assets/brand/og-image.png","description":"Gymnast is gym management software for gym and fitness studio owners: member enrollment with custom packages, digital liability waivers, branded membership ID cards with QR codes, automatic invoices, instructor pay, accounting and a defaulters report in one dashboard.","featureList":["Member enrollment with your own packages and pricing","Digital liability waivers signed on screen or on paper","Branded membership ID cards with QR code","Automatic invoices for every payment","Instructor and staff pay management","Accounting ledger, expenses and financial reports","Defaulters and expiring-membership report","Owner dashboard on phone and desktop"],"offers":[{"@type":"Offer","name":"Gymnast Monthly","price":"29.00","priceCurrency":"USD","url":"https://gymnast.axcore.org/#pricing","priceSpecification":{"@type":"UnitPriceSpecification","price":"29.00","priceCurrency":"USD","referenceQuantity":{"@type":"QuantitativeValue","value":"1","unitCode":"MON"}}},{"@type":"Offer","name":"Gymnast Yearly","price":"299.00","priceCurrency":"USD","url":"https://gymnast.axcore.org/#pricing","priceSpecification":{"@type":"UnitPriceSpecification","price":"299.00","priceCurrency":"USD","referenceQuantity":{"@type":"QuantitativeValue","value":"1","unitCode":"ANN"}}}],"publisher":{"@type":"Organization","name":"Axcore Solutions","url":"https://axcore.org","logo":"https://gymnast.axcore.org/assets/brand/axcore-logo.png","email":"mail@axcore.org","address":{"@type":"PostalAddress","addressLocality":"Pontedera","postalCode":"56025","addressCountry":"IT"}}}
-</script>
-<script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How secure is our member and payment data?","acceptedAnswer":{"@type":"Answer","text":"Gymnast is built and hosted to handle real member and payment data responsibly, with your gym's data kept separate from every other gym on the platform. We're happy to walk through the specifics of hosting and data handling during your demo."}},{"@type":"Question","name":"We currently run everything on spreadsheets. How hard is it to switch?","acceptedAnswer":{"@type":"Answer","text":"Most of the work is entering your current members once. After that Gymnast takes over enrollment, waivers, ID cards and invoicing automatically, and we guide you through the setup during onboarding so you're not doing it alone."}},{"@type":"Question","name":"Can Gymnast handle more than one gym location?","acceptedAnswer":{"@type":"Answer","text":"Each gym owner gets their own account. If you run multiple locations, tell us on your demo call and we'll work out with you how member and billing data should be organized across them."}},{"@type":"Question","name":"Can my instructors log in, or is this only for the owner?","acceptedAnswer":{"@type":"Answer","text":"Instructors and staff are added to Gymnast so you can track their pay and role. We'll talk through what level of access makes sense for your team during the demo."}},{"@type":"Question","name":"What happens if we want to cancel?","acceptedAnswer":{"@type":"Answer","text":"Gymnast is billed monthly or yearly with no lock-in beyond the billing period you choose. If you decide to cancel, it simply won't renew, and we'll help you with the process."}},{"@type":"Question","name":"Is there a free trial, or do I have to buy it first to try it?","acceptedAnswer":{"@type":"Answer","text":"There's no self-serve free trial. Instead, you request a free demo and we either walk you through Gymnast live or give you a demo login, so you can see exactly how it works with your own packages and pricing before you decide."}}]}
-</script>
-@endverbatim
+<script type="application/ld+json">{!! json_encode($ld, $jf) !!}</script>
+<script type="application/ld+json">{!! json_encode($ldFaq, $jf) !!}</script>
 </head>
 <body @if (session('status') || $errors->any()) data-goto="demo" @endif>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
   <symbol id="i-go" viewBox="0 0 24 24"><path d="M5 12h14M13 5l7 7-7 7"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
@@ -537,37 +604,69 @@ section{scroll-margin-top:70px}
   <symbol id="i-gauge" viewBox="0 0 24 24"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></symbol>
   <symbol id="i-qrcode" viewBox="0 0 29 29"><path d="M0 0h7v1h-7zM9 0h1v1h-1zM12 0h1v1h-1zM14 0h1v1h-1zM17 0h4v1h-4zM22 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM11 1h1v1h-1zM13 1h1v1h-1zM18 1h3v1h-3zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM9 2h1v1h-1zM15 2h1v1h-1zM18 2h1v1h-1zM22 2h1v1h-1zM24 2h3v1h-3zM28 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM9 3h1v1h-1zM12 3h2v1h-2zM16 3h1v1h-1zM18 3h2v1h-2zM22 3h1v1h-1zM24 3h3v1h-3zM28 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM8 4h6v1h-6zM16 4h4v1h-4zM22 4h1v1h-1zM24 4h3v1h-3zM28 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM9 5h4v1h-4zM14 5h3v1h-3zM18 5h2v1h-2zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h7v1h-7zM11 7h1v1h-1zM15 7h1v1h-1zM17 7h2v1h-2zM0 8h1v1h-1zM2 8h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM11 8h2v1h-2zM16 8h2v1h-2zM24 8h1v1h-1zM27 8h1v1h-1zM8 9h4v1h-4zM13 9h1v1h-1zM15 9h4v1h-4zM20 9h3v1h-3zM25 9h1v1h-1zM28 9h1v1h-1zM2 10h8v1h-8zM11 10h1v1h-1zM14 10h5v1h-5zM22 10h1v1h-1zM26 10h3v1h-3zM2 11h4v1h-4zM8 11h1v1h-1zM10 11h2v1h-2zM13 11h2v1h-2zM16 11h2v1h-2zM20 11h1v1h-1zM24 11h1v1h-1zM27 11h1v1h-1zM0 12h1v1h-1zM2 12h1v1h-1zM6 12h1v1h-1zM8 12h2v1h-2zM11 12h1v1h-1zM14 12h2v1h-2zM17 12h1v1h-1zM19 12h4v1h-4zM25 12h1v1h-1zM27 12h2v1h-2zM3 13h2v1h-2zM8 13h2v1h-2zM14 13h2v1h-2zM17 13h1v1h-1zM20 13h1v1h-1zM22 13h1v1h-1zM25 13h1v1h-1zM28 13h1v1h-1zM0 14h1v1h-1zM2 14h1v1h-1zM6 14h1v1h-1zM9 14h5v1h-5zM17 14h1v1h-1zM22 14h4v1h-4zM27 14h2v1h-2zM1 15h4v1h-4zM9 15h1v1h-1zM15 15h1v1h-1zM17 15h2v1h-2zM22 15h1v1h-1zM24 15h2v1h-2zM27 15h1v1h-1zM1 16h2v1h-2zM6 16h3v1h-3zM11 16h2v1h-2zM16 16h3v1h-3zM20 16h3v1h-3zM25 16h1v1h-1zM27 16h2v1h-2zM4 17h2v1h-2zM9 17h2v1h-2zM12 17h2v1h-2zM15 17h2v1h-2zM20 17h1v1h-1zM22 17h1v1h-1zM25 17h2v1h-2zM28 17h1v1h-1zM0 18h1v1h-1zM3 18h1v1h-1zM6 18h2v1h-2zM12 18h1v1h-1zM14 18h4v1h-4zM20 18h5v1h-5zM27 18h2v1h-2zM1 19h2v1h-2zM4 19h2v1h-2zM7 19h1v1h-1zM13 19h2v1h-2zM16 19h4v1h-4zM21 19h1v1h-1zM23 19h3v1h-3zM27 19h1v1h-1zM0 20h1v1h-1zM2 20h1v1h-1zM6 20h3v1h-3zM10 20h1v1h-1zM14 20h2v1h-2zM18 20h7v1h-7zM8 21h2v1h-2zM11 21h2v1h-2zM14 21h2v1h-2zM20 21h1v1h-1zM24 21h1v1h-1zM26 21h3v1h-3zM0 22h7v1h-7zM9 22h1v1h-1zM13 22h1v1h-1zM17 22h1v1h-1zM19 22h2v1h-2zM22 22h1v1h-1zM24 22h2v1h-2zM27 22h2v1h-2zM0 23h1v1h-1zM6 23h1v1h-1zM9 23h1v1h-1zM11 23h2v1h-2zM15 23h1v1h-1zM20 23h1v1h-1zM24 23h2v1h-2zM28 23h1v1h-1zM0 24h1v1h-1zM2 24h3v1h-3zM6 24h1v1h-1zM8 24h1v1h-1zM10 24h3v1h-3zM16 24h1v1h-1zM20 24h5v1h-5zM0 25h1v1h-1zM2 25h3v1h-3zM6 25h1v1h-1zM9 25h1v1h-1zM11 25h1v1h-1zM13 25h1v1h-1zM15 25h3v1h-3zM21 25h1v1h-1zM24 25h1v1h-1zM26 25h1v1h-1zM0 26h1v1h-1zM2 26h3v1h-3zM6 26h1v1h-1zM8 26h1v1h-1zM12 26h1v1h-1zM15 26h2v1h-2zM18 26h1v1h-1zM20 26h1v1h-1zM23 26h3v1h-3zM28 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM10 27h1v1h-1zM12 27h1v1h-1zM14 27h1v1h-1zM16 27h5v1h-5zM22 27h1v1h-1zM24 27h1v1h-1zM27 27h1v1h-1zM0 28h7v1h-7zM8 28h1v1h-1zM11 28h2v1h-2zM14 28h2v1h-2zM18 28h3v1h-3zM23 28h2v1h-2zM27 28h2v1h-2z" fill="#0b1024"/></symbol>
 </svg>
-<a class="skip" href="#main">Skip to content</a>
+<a class="skip" href="#main">{{ __('Skip to content') }}</a>
 
 <header class="hdr" id="top">
   <div class="wrap hdr-bar">
-    <a class="brand" href="/" aria-label="Gymnast home">
+    <a class="brand" href="/" aria-label="{{ __('Gymnast home') }}">
       <img class="on-dark" src="/assets/brand/gymnast-logo-white.png" alt="Gymnast" width="115" height="38">
       <img class="on-light" src="/assets/brand/gymnast-logo.png" alt="" width="115" height="38" aria-hidden="true">
     </a>
-    <nav class="nav" aria-label="Main">
-      <a href="#features">Features</a>
-      <a href="#card">ID cards</a>
-      <a href="#how">How it works</a>
-      <a href="#pricing">Pricing</a>
-      <a href="#faq">FAQ</a>
+    <nav class="nav" aria-label="{{ __('Main') }}">
+      <a href="#features">{{ __('Features') }}</a>
+      <a href="#card">{{ __('ID cards') }}</a>
+      <a href="#how">{{ __('How it works') }}</a>
+      <a href="#pricing">{{ __('Pricing') }}</a>
+      <a href="#faq">{{ __('FAQ') }}</a>
     </nav>
     <div class="hdr-cta">
-      <a class="btn login" href="/login">Log in</a>
-      <a class="btn btn-primary demo-btn" href="#demo">Request a Demo</a>
-      <button class="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mnav"><span></span></button>
+      <div class="sw-group">
+        <details class="sw" data-sw>
+          <summary aria-label="{{ __('Language') }}"><svg class="i"><use href="#i-globe"/></svg><span>{{ Locales::ALL[$loc][1] }}</span><svg class="i car"><use href="#i-down"/></svg></summary>
+          <div class="sw-menu" role="menu">
+            @foreach (Locales::ALL as $code => $row)
+              <a href="{{ url('/lang/'.$code) }}" rel="nofollow" lang="{{ $row[2] }}" role="menuitem" @if ($code === $loc) class="on" aria-current="true" @endif>{{ $row[0] }}<small>{{ $row[1] }}</small></a>
+            @endforeach
+          </div>
+        </details>
+        <details class="sw" data-sw>
+          <summary aria-label="{{ __('Currency') }}"><span class="sym">{{ $sym }}</span><span>{{ $cur }}</span><svg class="i car"><use href="#i-down"/></svg></summary>
+          <div class="sw-menu" role="menu">
+            @foreach (Currencies::ALL as $code => $row)
+              <a href="{{ url('/currency/'.$code) }}" rel="nofollow" role="menuitem" @if ($code === $cur) class="on" aria-current="true" @endif>{{ $code }} <span class="cn">{{ $row[0] }}</span><small>{{ $row[1] }}</small></a>
+            @endforeach
+          </div>
+        </details>
+      </div>
+      <a class="btn login" href="/login">{{ __('Log in') }}</a>
+      <a class="btn btn-primary demo-btn" href="#demo">{{ __('Request a Demo') }}</a>
+      <button class="burger" type="button" aria-label="{{ __('Open menu') }}" data-open="{{ __('Open menu') }}" data-close="{{ __('Close menu') }}" aria-expanded="false" aria-controls="mnav"><span></span></button>
     </div>
   </div>
   <div class="mnav" id="mnav">
     <div class="wrap" style="padding:0">
-      <a class="lnk" href="#features">Features <svg class="i"><use href="#i-go"/></svg></a>
-      <a class="lnk" href="#card">ID cards <svg class="i"><use href="#i-go"/></svg></a>
-      <a class="lnk" href="#how">How it works <svg class="i"><use href="#i-go"/></svg></a>
-      <a class="lnk" href="#pricing">Pricing <svg class="i"><use href="#i-go"/></svg></a>
-      <a class="lnk" href="#faq">FAQ <svg class="i"><use href="#i-go"/></svg></a>
+      <a class="lnk" href="#features">{{ __('Features') }} <svg class="i"><use href="#i-go"/></svg></a>
+      <a class="lnk" href="#card">{{ __('ID cards') }} <svg class="i"><use href="#i-go"/></svg></a>
+      <a class="lnk" href="#how">{{ __('How it works') }} <svg class="i"><use href="#i-go"/></svg></a>
+      <a class="lnk" href="#pricing">{{ __('Pricing') }} <svg class="i"><use href="#i-go"/></svg></a>
+      <a class="lnk" href="#faq">{{ __('FAQ') }} <svg class="i"><use href="#i-go"/></svg></a>
+      <div class="mpick">
+        <span class="mlab">{{ __('Language') }}</span>
+        <div class="pills">
+          @foreach (Locales::ALL as $code => $row)
+            <a href="{{ url('/lang/'.$code) }}" rel="nofollow" lang="{{ $row[2] }}" title="{{ $row[0] }}" @if ($code === $loc) class="on" aria-current="true" @endif>{{ $row[1] }}</a>
+          @endforeach
+        </div>
+        <span class="mlab">{{ __('Currency') }}</span>
+        <div class="pills">
+          @foreach (Currencies::ALL as $code => $row)
+            <a href="{{ url('/currency/'.$code) }}" rel="nofollow" title="{{ $row[0] }}" @if ($code === $cur) class="on" aria-current="true" @endif>{{ $code }}</a>
+          @endforeach
+        </div>
+      </div>
       <div class="mnav-cta">
-        <a class="btn btn-primary btn-block" href="#demo">Request a Demo <svg class="i i-go"><use href="#i-go"/></svg></a>
-        <a class="btn btn-line btn-block" href="/login">Log in</a>
+        <a class="btn btn-primary btn-block" href="#demo">{{ __('Request a Demo') }} <svg class="i i-go"><use href="#i-go"/></svg></a>
+        <a class="btn btn-line btn-block" href="/login">{{ __('Log in') }}</a>
       </div>
     </div>
   </div>
@@ -579,47 +678,47 @@ section{scroll-margin-top:70px}
   <span class="orb orb-1"></span><span class="orb orb-2"></span><span class="orb orb-3"></span>
   <div class="wrap hero-grid">
     <div>
-      <span class="eyebrow" data-reveal><span class="ping"></span>Gym management software by Axcore Solutions</span>
-      <h1 id="hero-title" data-reveal style="--d:80ms">Gym management software that replaces your <span class="grad">spreadsheets, paper waivers and guesswork</span>.</h1>
-      <p class="lead" data-reveal style="--d:160ms">Gymnast is a web app built for gym and fitness studio owners. Enroll members, generate waivers and ID cards automatically, track every payment, and see who hasn't paid this month, all from one dashboard on your phone or desktop.</p>
+      <span class="eyebrow" data-reveal><span class="ping"></span>{{ __('Gym management software by Axcore Solutions') }}</span>
+      <h1 id="hero-title" data-reveal style="--d:80ms">{{ __('Gym management software that replaces your') }} <span class="grad">{{ __('spreadsheets, paper waivers and guesswork') }}</span>.</h1>
+      <p class="lead" data-reveal style="--d:160ms">{{ __('Gymnast is a web app built for gym and fitness studio owners. Enroll members, generate waivers and ID cards automatically, track every payment, and see who hasn\'t paid this month, all from one dashboard on your phone or desktop.') }}</p>
       <div class="hero-ctas" data-reveal style="--d:240ms">
-        <a class="btn btn-primary btn-lg" href="#demo">Request a Demo <svg class="i i-go"><use href="#i-go"/></svg></a>
-        <a class="btn btn-glass btn-lg" href="#pricing">See Pricing</a>
+        <a class="btn btn-primary btn-lg" href="#demo">{{ __('Request a Demo') }} <svg class="i i-go"><use href="#i-go"/></svg></a>
+        <a class="btn btn-glass btn-lg" href="#pricing">{{ __('See Pricing') }}</a>
       </div>
-      <p class="hero-note" data-reveal style="--d:300ms"><svg class="i"><use href="#i-check"/></svg><span>Free demo, no credit card. We walk you through Gymnast live or set you up with a demo login. From $29/month after that.</span></p>
+      <p class="hero-note" data-reveal style="--d:300ms"><svg class="i"><use href="#i-check"/></svg><span>{{ __('Free demo, no credit card. We walk you through Gymnast live or set you up with a demo login. From :price/month after that.', ['price' => $price['monthly']]) }}</span></p>
       <ul class="ticks" data-reveal style="--d:360ms">
-        <li><svg class="i"><use href="#i-phone"/></svg>Works on phone and desktop</li>
-        <li><svg class="i"><use href="#i-clip"/></svg>Your own packages and pricing</li>
-        <li><svg class="i"><use href="#i-lock"/></svg>Your gym's data kept separate</li>
+        <li><svg class="i"><use href="#i-phone"/></svg>{{ __('Works on phone and desktop') }}</li>
+        <li><svg class="i"><use href="#i-clip"/></svg>{{ __('Your own packages and pricing') }}</li>
+        <li><svg class="i"><use href="#i-lock"/></svg>{{ __('Your gym\'s data kept separate') }}</li>
       </ul>
     </div>
 
     <div class="mock-stage" data-reveal style="--d:200ms">
       <div class="mock-tilt">
-        <div class="mock" role="img" aria-label="Preview of the Gymnast owner dashboard with member, revenue and overdue numbers">
+        <div class="mock" role="img" aria-label="{{ __('Preview of the Gymnast owner dashboard with member, revenue and overdue numbers') }}">
           <div class="mock-top"><span class="dots"><i></i><i></i><i></i></span><span class="url"><svg class="i"><use href="#i-lock"/></svg>gymnast.axcore.org/dashboard</span></div>
           <div class="mock-body">
             <div class="mock-side"><img src="/assets/brand/gymnast-mark-white.png" alt="" width="28" height="28"><i class="on"></i><i></i><i></i><i></i><i></i></div>
             <div class="mock-main">
-              <div class="mock-head"><div><small>Good morning</small><strong>Dynamo Gym</strong></div><span class="mock-pill">+ Enroll member</span></div>
+              <div class="mock-head"><div><small>{{ __('Good morning') }}</small><strong>Dynamo Gym</strong></div><span class="mock-pill">{{ __('+ Enroll member') }}</span></div>
               <div class="kpis">
-                <div class="kpi"><span>Members</span><b data-count="248">248</b><em>+18 this month</em></div>
-                <div class="kpi"><span>Revenue</span><b data-count="12480" data-prefix="$">$12,480</b><em>+9.4% vs last</em></div>
-                <div class="kpi warn"><span>Overdue</span><b data-count="7">7</b><span class="flag">Follow up</span></div>
-                <div class="kpi"><span>Expiring 7d</span><b data-count="12">12</b><em style="color:#a5640a">Renewals due</em></div>
+                <div class="kpi"><span>{{ __('Members') }}</span><b data-count="248">248</b><em>{{ __('+18 this month') }}</em></div>
+                <div class="kpi"><span>{{ __('Revenue') }}</span><b data-count="12480" data-prefix="{{ $sym }}">{{ $sym }}12,480</b><em>{{ __('+9.4% vs last') }}</em></div>
+                <div class="kpi warn"><span>{{ __('Overdue') }}</span><b data-count="7">7</b><span class="flag">{{ __('Follow up') }}</span></div>
+                <div class="kpi"><span>{{ __('Expiring 7d') }}</span><b data-count="12">12</b><em style="color:#a5640a">{{ __('Renewals due') }}</em></div>
               </div>
               <div class="mock-row">
                 <div class="panel">
-                  <h4>Revenue <small>last 6 months</small></h4>
+                  <h4>{{ __('Revenue') }} <small>{{ __('last 6 months') }}</small></h4>
                   <div class="bars"><i style="--n:0;height:46%"></i><i style="--n:1;height:58%"></i><i style="--n:2;height:52%"></i><i style="--n:3;height:70%"></i><i style="--n:4;height:64%"></i><i style="--n:5;height:88%"></i></div>
-                  <div class="months"><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span></div>
+                  <div class="months"><span>{{ __('Jul') }}</span><span>{{ __('Aug') }}</span><span>{{ __('Sep') }}</span><span>{{ __('Oct') }}</span><span>{{ __('Nov') }}</span><span>{{ __('Dec') }}</span></div>
                 </div>
                 <div class="panel">
-                  <h4>Needs attention</h4>
+                  <h4>{{ __('Needs attention') }}</h4>
                   <ul class="attn">
-                    <li><span class="av">MK</span><span class="nm">Marco K.</span><span class="tag red">12d late</span></li>
-                    <li><span class="av t">SR</span><span class="nm">Sara R.</span><span class="tag amber">Expires 5d</span></li>
-                    <li><span class="av a">JL</span><span class="nm">James L.</span><span class="tag red">4d late</span></li>
+                    <li><span class="av">MK</span><span class="nm">Marco K.</span><span class="tag red">{{ __('12d late') }}</span></li>
+                    <li><span class="av t">SR</span><span class="nm">Sara R.</span><span class="tag amber">{{ __('Expires 5d') }}</span></li>
+                    <li><span class="av a">JL</span><span class="nm">James L.</span><span class="tag red">{{ __('4d late') }}</span></li>
                   </ul>
                 </div>
               </div>
@@ -627,8 +726,8 @@ section{scroll-margin-top:70px}
           </div>
         </div>
       </div>
-      <div class="floaty f1" aria-hidden="true"><span class="ic"><svg class="i"><use href="#i-pen"/></svg></span><span>Waiver signed<small>Emailed to the member</small></span></div>
-      <div class="floaty f2" aria-hidden="true"><span class="ic"><svg class="i"><use href="#i-id"/></svg></span><span>ID card ready<small>DG-0042 · print or PDF</small></span></div>
+      <div class="floaty f1" aria-hidden="true"><span class="ic"><svg class="i"><use href="#i-pen"/></svg></span><span>{{ __('Waiver signed') }}<small>{{ __('Emailed to the member') }}</small></span></div>
+      <div class="floaty f2" aria-hidden="true"><span class="ic"><svg class="i"><use href="#i-id"/></svg></span><span>{{ __('ID card ready') }}<small>{{ __('DG-0042 · print or PDF') }}</small></span></div>
     </div>
   </div>
 </section>
@@ -636,27 +735,27 @@ section{scroll-margin-top:70px}
 <section class="sec" id="why" aria-labelledby="why-title">
   <div class="wrap two">
     <div data-reveal>
-      <span class="kicker">Why gyms switch</span>
-      <h2 id="why-title">Running a gym shouldn't mean chasing paper and spreadsheets</h2>
-      <p class="sub">Most gyms start with a notebook, a spreadsheet and a stack of paper waivers in a drawer. It works until it doesn't: a payment lapses and nobody notices for two months, a waiver goes missing right when you need it, and nobody can tell you in thirty seconds how much the gym made this month. Gymnast puts members, waivers, ID cards, invoices and your books in one place, so you always know who has paid, who hasn't, and where your money is going.</p>
+      <span class="kicker">{{ __('Why gyms switch') }}</span>
+      <h2 id="why-title">{{ __('Running a gym shouldn\'t mean chasing paper and spreadsheets') }}</h2>
+      <p class="sub">{{ __('Most gyms start with a notebook, a spreadsheet and a stack of paper waivers in a drawer. It works until it doesn\'t: a payment lapses and nobody notices for two months, a waiver goes missing right when you need it, and nobody can tell you in thirty seconds how much the gym made this month. Gymnast puts members, waivers, ID cards, invoices and your books in one place, so you always know who has paid, who hasn\'t, and where your money is going.') }}</p>
     </div>
     <div class="compare">
       <div class="cmp before" data-reveal style="--d:100ms">
-        <h3><span class="dot"></span>Without Gymnast</h3>
+        <h3><span class="dot"></span>{{ __('Without Gymnast') }}</h3>
         <ul>
-          <li><svg class="i"><use href="#i-x"/></svg>A payment lapses and nobody notices for weeks</li>
-          <li><svg class="i"><use href="#i-x"/></svg>Paper waivers go missing right when you need one</li>
-          <li><svg class="i"><use href="#i-x"/></svg>Instructor pay is worked out by hand</li>
-          <li><svg class="i"><use href="#i-x"/></svg>Nobody knows this month's real numbers</li>
+          <li><svg class="i"><use href="#i-x"/></svg>{{ __('A payment lapses and nobody notices for weeks') }}</li>
+          <li><svg class="i"><use href="#i-x"/></svg>{{ __('Paper waivers go missing right when you need one') }}</li>
+          <li><svg class="i"><use href="#i-x"/></svg>{{ __('Instructor pay is worked out by hand') }}</li>
+          <li><svg class="i"><use href="#i-x"/></svg>{{ __('Nobody knows this month\'s real numbers') }}</li>
         </ul>
       </div>
       <div class="cmp after" data-reveal style="--d:200ms">
-        <h3><span class="dot"></span>With Gymnast</h3>
+        <h3><span class="dot"></span>{{ __('With Gymnast') }}</h3>
         <ul>
-          <li><svg class="i"><use href="#i-check"/></svg>Overdue and expiring members flagged for you</li>
-          <li><svg class="i"><use href="#i-check"/></svg>Every waiver signed, filed and emailed</li>
-          <li><svg class="i"><use href="#i-check"/></svg>Staff pay recorded straight into your books</li>
-          <li><svg class="i"><use href="#i-check"/></svg>Revenue, expenses and net on one screen</li>
+          <li><svg class="i"><use href="#i-check"/></svg>{{ __('Overdue and expiring members flagged for you') }}</li>
+          <li><svg class="i"><use href="#i-check"/></svg>{{ __('Every waiver signed, filed and emailed') }}</li>
+          <li><svg class="i"><use href="#i-check"/></svg>{{ __('Staff pay recorded straight into your books') }}</li>
+          <li><svg class="i"><use href="#i-check"/></svg>{{ __('Revenue, expenses and net on one screen') }}</li>
         </ul>
       </div>
     </div>
@@ -666,84 +765,84 @@ section{scroll-margin-top:70px}
 <section class="sec alt" id="features" aria-labelledby="features-title">
   <div class="wrap">
     <div class="sec-head" data-reveal>
-      <span class="kicker">Features</span>
-      <h2 id="features-title">Everything your front desk needs, in one place</h2>
-      <p class="sub">From the moment a member walks in to the end-of-month numbers, Gymnast handles the paperwork so you can run the gym.</p>
+      <span class="kicker">{{ __('Features') }}</span>
+      <h2 id="features-title">{{ __('Everything your front desk needs, in one place') }}</h2>
+      <p class="sub">{{ __('From the moment a member walks in to the end-of-month numbers, Gymnast handles the paperwork so you can run the gym.') }}</p>
     </div>
 
     <div class="bento">
       <article class="tile t2" data-reveal>
         <span class="ico"><svg class="i"><use href="#i-alert"/></svg></span>
-        <h3>Know exactly who hasn't paid this month</h3>
-        <p>The defaulters report lists every member whose payment period lapsed without paying, plus members whose package is about to expire, so you follow up before you lose the revenue, not after.</p>
+        <h3>{{ __('Know exactly who hasn\'t paid this month') }}</h3>
+        <p>{{ __('The defaulters report lists every member whose payment period lapsed without paying, plus members whose package is about to expire, so you follow up before you lose the revenue, not after.') }}</p>
         <div class="viz">
           <ul class="vlist">
-            <li><span class="av">MK</span><span class="nm">Marco K.<small>Monthly Unlimited</small></span><span class="tag red">Overdue 12 days</span></li>
-            <li><span class="av t">SR</span><span class="nm">Sara R.<small>12-Month Plan</small></span><span class="tag amber">Expires in 5 days</span></li>
-            <li><span class="av a">JL</span><span class="nm">James L.<small>3-Month Plan</small></span><span class="tag red">Overdue 4 days</span></li>
+            <li><span class="av">MK</span><span class="nm">Marco K.<small>{{ __('Monthly Unlimited') }}</small></span><span class="tag red">{{ __('Overdue 12 days') }}</span></li>
+            <li><span class="av t">SR</span><span class="nm">Sara R.<small>{{ __('12-Month Plan') }}</small></span><span class="tag amber">{{ __('Expires in 5 days') }}</span></li>
+            <li><span class="av a">JL</span><span class="nm">James L.<small>{{ __('3-Month Plan') }}</small></span><span class="tag red">{{ __('Overdue 4 days') }}</span></li>
           </ul>
         </div>
       </article>
 
       <article class="tile" data-reveal style="--d:100ms">
         <span class="ico"><svg class="i"><use href="#i-pen"/></svg></span>
-        <h3>Digital waivers, signed and filed</h3>
-        <p>Every enrollment creates a liability waiver. Members sign on screen or on paper, and a copy is emailed to them automatically.</p>
+        <h3>{{ __('Digital waivers, signed and filed') }}</h3>
+        <p>{{ __('Every enrollment creates a liability waiver. Members sign on screen or on paper, and a copy is emailed to them automatically.') }}</p>
         <div class="viz">
           <div class="sig">
             <svg viewBox="0 0 300 64" aria-hidden="true"><path d="M14 44C24 22 46 8 44 20 42 32 20 46 22 52 24 57 40 46 48 36 52 30 54 40 58 42 64 44 70 30 76 30 81 30 76 44 82 44 88 44 92 34 98 34 103 34 100 44 106 44 112 44 116 28 124 18 128 12 130 18 126 30 122 42 118 52 124 50 132 46 138 36 146 36 152 36 150 46 156 46 162 46 166 38 172 38 178 38 176 46 182 46 188 46 194 36 200 36M150 22C190 18 236 20 288 14"/></svg>
-            <div class="sig-foot"><span>Member signature</span><span class="tag ok">Signed</span></div>
+            <div class="sig-foot"><span>{{ __('Member signature') }}</span><span class="tag ok">{{ __('Signed') }}</span></div>
           </div>
         </div>
       </article>
 
       <article class="tile" data-reveal>
         <span class="ico"><svg class="i"><use href="#i-clip"/></svg></span>
-        <h3>Your own packages and pricing</h3>
-        <p>Enroll members into a monthly plan or a fixed term like 3, 6 or 12 months. You set the packages and prices, not us.</p>
+        <h3>{{ __('Your own packages and pricing') }}</h3>
+        <p>{{ __('Enroll members into a monthly plan or a fixed term like 3, 6 or 12 months. You set the packages and prices, not us.') }}</p>
         <div class="viz chips">
-          <span class="chip">Monthly <b>$49</b></span>
-          <span class="chip">3 months <b>$129</b></span>
-          <span class="chip hl">12 months <b>$449</b></span>
-          <span class="chip">Student <b>$35</b></span>
+          <span class="chip">{{ __('Monthly') }} <b>{{ $sym }}49</b></span>
+          <span class="chip">{{ __('3 months') }} <b>{{ $sym }}129</b></span>
+          <span class="chip hl">{{ __('12 months') }} <b>{{ $sym }}449</b></span>
+          <span class="chip">{{ __('Student') }} <b>{{ $sym }}35</b></span>
         </div>
       </article>
 
       <article class="tile" data-reveal style="--d:100ms">
         <span class="ico"><svg class="i"><use href="#i-id"/></svg></span>
-        <h3>Branded membership ID cards</h3>
-        <p>Every member gets a print-ready card with your gym's logo, their member ID and a QR code, as a PDF or straight to print.</p>
+        <h3>{{ __('Branded membership ID cards') }}</h3>
+        <p>{{ __('Every member gets a print-ready card with your gym\'s logo, their member ID and a QR code, as a PDF or straight to print.') }}</p>
         <div class="viz"><div class="mini-card" aria-hidden="true"><span class="pl"></span><span class="ln" style="top:50%;width:38%"></span><span class="ln" style="top:63%;width:24%;opacity:.55"></span><span class="qq"><svg viewBox="0 0 29 29"><use href="#i-qrcode"/></svg></span></div></div>
       </article>
 
       <article class="tile" data-reveal style="--d:200ms">
         <span class="ico"><svg class="i"><use href="#i-receipt"/></svg></span>
-        <h3>Invoices generated automatically</h3>
-        <p>Every payment produces an invoice with your gym's billing details already filled in. A clean paper trail, no manual typing.</p>
+        <h3>{{ __('Invoices generated automatically') }}</h3>
+        <p>{{ __('Every payment produces an invoice with your gym\'s billing details already filled in. A clean paper trail, no manual typing.') }}</p>
         <div class="viz">
           <div class="doc" aria-hidden="true">
-            <div class="h"><span>Invoice INV-000128</span><span class="tag ok">Paid</span></div>
-            <div class="row"><span>Monthly Unlimited</span><b>$49.00</b></div>
-            <div class="row"><span>Billed to</span><b>Sara Rossi</b></div>
-            <div class="tot"><span>Total</span><span>$49.00</span></div>
+            <div class="h"><span>{{ __('Invoice INV-000128') }}</span><span class="tag ok">{{ __('Paid') }}</span></div>
+            <div class="row"><span>{{ __('Monthly Unlimited') }}</span><b>{{ $sym }}49.00</b></div>
+            <div class="row"><span>{{ __('Billed to') }}</span><b>Sara Rossi</b></div>
+            <div class="tot"><span>{{ __('Total') }}</span><span>{{ $sym }}49.00</span></div>
           </div>
         </div>
       </article>
 
       <article class="tile" data-reveal>
         <span class="ico"><svg class="i"><use href="#i-users"/></svg></span>
-        <h3>Instructors and staff pay</h3>
-        <p>Add instructors with their pay and record each payout as an expense in one click, right next to your member data.</p>
+        <h3>{{ __('Instructors and staff pay') }}</h3>
+        <p>{{ __('Add instructors with their pay and record each payout as an expense in one click, right next to your member data.') }}</p>
         <div class="viz">
           <div class="stack" aria-hidden="true"><span class="av">AN</span><span class="av t">LB</span><span class="av a">MC</span><span class="av" style="background:linear-gradient(135deg,#9a95ff,#6c63ff)">+3</span></div>
-          <div class="paynote"><svg class="i"><use href="#i-check"/></svg>Pay recorded as a salary expense</div>
+          <div class="paynote"><svg class="i"><use href="#i-check"/></svg>{{ __('Pay recorded as a salary expense') }}</div>
         </div>
       </article>
 
       <article class="tile t2" data-reveal style="--d:100ms">
         <span class="ico"><svg class="i"><use href="#i-wallet"/></svg></span>
-        <h3>A real accounting module, not just a member list</h3>
-        <p>A transaction ledger, expense tracking, expense reports and financial summaries, so you can account for every dollar in and out, salaries included, without a separate bookkeeping tool. Export to CSV or PDF any time.</p>
+        <h3>{{ __('A real accounting module, not just a member list') }}</h3>
+        <p>{{ __('A transaction ledger, expense tracking, expense reports and financial summaries, so you can account for every dollar in and out, salaries included, without a separate bookkeeping tool. Export to CSV or PDF any time.') }}</p>
         <div class="viz fin">
           <div>
             <div class="fbars" aria-hidden="true">
@@ -754,9 +853,9 @@ section{scroll-margin-top:70px}
               <span class="g"><i class="inc" style="--n:4;height:71%"></i><i class="exp" style="--n:4;height:47%"></i></span>
               <span class="g"><i class="inc" style="--n:5;height:92%"></i><i class="exp" style="--n:5;height:49%"></i></span>
             </div>
-            <div class="flegend"><span>Income</span><span class="e">Expenses</span></div>
+            <div class="flegend"><span>{{ __('Income') }}</span><span class="e">{{ __('Expenses') }}</span></div>
           </div>
-          <div class="net"><small>Net this month</small><b data-count="4310" data-prefix="$">$4,310</b><em>Income minus expenses</em></div>
+          <div class="net"><small>{{ __('Net this month') }}</small><b data-count="4310" data-prefix="{{ $sym }}">{{ $sym }}4,310</b><em>{{ __('Income minus expenses') }}</em></div>
         </div>
       </article>
 
@@ -764,14 +863,14 @@ section{scroll-margin-top:70px}
         <div class="wide">
           <div>
             <span class="ico"><svg class="i"><use href="#i-gauge"/></svg></span>
-            <h3>One dashboard for the numbers that matter</h3>
-            <p>Members, revenue, overdue payments and upcoming expiries, on one screen the moment you log in, on your phone at the front desk or on your laptop at home.</p>
+            <h3>{{ __('One dashboard for the numbers that matter') }}</h3>
+            <p>{{ __('Members, revenue, overdue payments and upcoming expiries, on one screen the moment you log in, on your phone at the front desk or on your laptop at home.') }}</p>
           </div>
           <div class="kgrid" aria-hidden="true">
-            <div class="kg"><span>Members</span><b data-count="248">248</b></div>
-            <div class="kg"><span>Revenue</span><b data-count="12480" data-prefix="$">$12,480</b></div>
-            <div class="kg r"><span>Overdue</span><b data-count="7">7</b></div>
-            <div class="kg a"><span>Expiring</span><b data-count="12">12</b></div>
+            <div class="kg"><span>{{ __('Members') }}</span><b data-count="248">248</b></div>
+            <div class="kg"><span>{{ __('Revenue') }}</span><b data-count="12480" data-prefix="{{ $sym }}">{{ $sym }}12,480</b></div>
+            <div class="kg r"><span>{{ __('Overdue') }}</span><b data-count="7">7</b></div>
+            <div class="kg a"><span>{{ __('Expiring') }}</span><b data-count="12">12</b></div>
           </div>
         </div>
       </article>
@@ -783,44 +882,44 @@ section{scroll-margin-top:70px}
   <span class="orb orb-1"></span><span class="orb orb-2"></span>
   <div class="wrap two">
     <div data-reveal>
-      <span class="kicker lt">Branded ID cards</span>
-      <h2 id="card-title">A membership card your members will actually keep</h2>
-      <p class="sub">Every enrollment creates a professional card in your gym's name. Print it on A4 and cut it out, send it to a PVC card printer, or download the PDF.</p>
+      <span class="kicker lt">{{ __('Branded ID cards') }}</span>
+      <h2 id="card-title">{{ __('A membership card your members will actually keep') }}</h2>
+      <p class="sub">{{ __('Every enrollment creates a professional card in your gym\'s name. Print it on A4 and cut it out, send it to a PVC card printer, or download the PDF.') }}</p>
       <ul class="points">
-        <li><span class="pi"><svg class="i"><use href="#i-id"/></svg></span><span><b>Your logo, your gym</b>Your logo and name on the front, return details and a signature strip on the back.</span></li>
-        <li><span class="pi"><svg class="i"><use href="#i-qr"/></svg></span><span><b>QR code on every card</b>Scan it at the front desk to pull up the member's record.</span></li>
-        <li><span class="pi"><svg class="i"><use href="#i-print"/></svg></span><span><b>Print or PDF in one click</b>Card size for card printers, or A4 with cut lines for any office printer.</span></li>
+        <li><span class="pi"><svg class="i"><use href="#i-id"/></svg></span><span><b>{{ __('Your logo, your gym') }}</b>{{ __('Your logo and name on the front, return details and a signature strip on the back.') }}</span></li>
+        <li><span class="pi"><svg class="i"><use href="#i-qr"/></svg></span><span><b>{{ __('QR code on every card') }}</b>{{ __('Scan it at the front desk to pull up the member\'s record.') }}</span></li>
+        <li><span class="pi"><svg class="i"><use href="#i-print"/></svg></span><span><b>{{ __('Print or PDF in one click') }}</b>{{ __('Card size for card printers, or A4 with cut lines for any office printer.') }}</span></li>
       </ul>
     </div>
     <div class="card-stage" data-reveal style="--d:150ms">
       <span class="card-glow" aria-hidden="true"></span>
-      <div class="idc" id="idc" role="img" aria-label="Example Gymnast membership card for a member of Dynamo Gym, with member ID DG-0042 and a QR code">
+      <div class="idc" id="idc" role="img" aria-label="{{ __('Example Gymnast membership card for a member of Dynamo Gym, with member ID DG-0042 and a QR code') }}">
         <div class="idc-in">
           <div class="face front">
             <span class="s1"></span><span class="s2"></span><span class="s3"></span>
             <div class="plate">
               <svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6c63ff"/><stop offset="1" stop-color="#382dd7"/></linearGradient></defs><rect width="40" height="40" rx="10" fill="url(#pg)"/><path d="M9 26 17 12l6 9 3-4 5 9z" fill="#fff"/><circle cx="28" cy="12.5" r="2.6" fill="#5fe3d8"/></svg>
-              <span><b>DYNAMO GYM</b><small>FITNESS CLUB</small></span>
+              <span><b>DYNAMO GYM</b><small>{{ __('FITNESS CLUB') }}</small></span>
             </div>
-            <span class="ctitle">Membership card</span>
+            <span class="ctitle">{{ __('Membership card') }}</span>
             <span class="mname">Sara Rossi</span>
-            <span class="mpkg">12-Month Unlimited</span>
-            <div class="mfld"><div><span>Member ID</span><b>DG-0042</b></div><div><span>Valid thru</span><b>12/2027</b></div></div>
+            <span class="mpkg">{{ __('12-Month Unlimited') }}</span>
+            <div class="mfld"><div><span>{{ __('Member ID') }}</span><b>DG-0042</b></div><div><span>{{ __('Valid thru') }}</span><b>12/2027</b></div></div>
             <span class="cqr"><svg viewBox="0 0 29 29" shape-rendering="crispEdges" aria-hidden="true"><use href="#i-qrcode"/></svg></span>
-            <span class="cqr-cap">Scan to verify</span>
+            <span class="cqr-cap">{{ __('Scan to verify') }}</span>
             <span class="cpow">Powered by Axcore Solutions · axcore.org</span>
             <span class="glare"></span>
           </div>
           <div class="face back">
-            <div class="band"><b>Dynamo Gym</b><span>MEMBER</span></div>
+            <div class="band"><b>Dynamo Gym</b><span>{{ __('MEMBER') }}</span></div>
             <span class="stripe"></span>
-            <div class="copy"><strong>If found, please return to Dynamo Gym.</strong>This card is personal and non-transferable and must be shown at every visit. Please report a lost card at the front desk.</div>
-            <span class="sigbox"></span><span class="siglab">Member signature</span>
+            <div class="copy"><strong>{{ __('If found, please return to Dynamo Gym.') }}</strong>{{ __('This card is personal and non-transferable and must be shown at every visit. Please report a lost card at the front desk.') }}</div>
+            <span class="sigbox"></span><span class="siglab">{{ __('Member signature') }}</span>
             <span class="cpow">Powered by Axcore Solutions · axcore.org</span>
           </div>
         </div>
       </div>
-      <button class="flipbtn" type="button" id="flip" aria-pressed="false" aria-controls="idc"><svg class="i"><use href="#i-flip"/></svg>Flip the card</button>
+      <button class="flipbtn" type="button" id="flip" aria-pressed="false" aria-controls="idc"><svg class="i"><use href="#i-flip"/></svg>{{ __('Flip the card') }}</button>
     </div>
   </div>
 </section>
@@ -828,15 +927,15 @@ section{scroll-margin-top:70px}
 <section class="sec" id="how" aria-labelledby="how-title">
   <div class="wrap">
     <div class="sec-head" data-reveal>
-      <span class="kicker">How it works</span>
-      <h2 id="how-title">From first call to running your gym in four steps</h2>
-      <p class="sub">We set Gymnast up with you, so you're never left to figure it out alone.</p>
+      <span class="kicker">{{ __('How it works') }}</span>
+      <h2 id="how-title">{{ __('From first call to running your gym in four steps') }}</h2>
+      <p class="sub">{{ __('We set Gymnast up with you, so you\'re never left to figure it out alone.') }}</p>
     </div>
     <ol class="steps" data-reveal>
-      <li class="step"><span class="num">1</span><h3>Request a demo</h3><p>Tell us about your gym and we'll walk you through Gymnast live, or set you up with a demo login so you can try it yourself.</p></li>
-      <li class="step"><span class="num">2</span><h3>Set up your gym</h3><p>Add your logo and billing details, and build the membership packages and pricing that fit your gym, not a template someone else designed.</p></li>
-      <li class="step"><span class="num">3</span><h3>Enroll your members</h3><p>Bring your existing members in and enroll new ones as they join. Each one gets a waiver, an ID card and an invoice automatically.</p></li>
-      <li class="step"><span class="num">4</span><h3>Run it day to day</h3><p>Check your dashboard each morning, follow up on defaulters, record instructor pay and keep your books current, from your phone or desktop.</p></li>
+      <li class="step"><span class="num">1</span><h3>{{ __('Request a demo') }}</h3><p>{{ __('Tell us about your gym and we\'ll walk you through Gymnast live, or set you up with a demo login so you can try it yourself.') }}</p></li>
+      <li class="step"><span class="num">2</span><h3>{{ __('Set up your gym') }}</h3><p>{{ __('Add your logo and billing details, and build the membership packages and pricing that fit your gym, not a template someone else designed.') }}</p></li>
+      <li class="step"><span class="num">3</span><h3>{{ __('Enroll your members') }}</h3><p>{{ __('Bring your existing members in and enroll new ones as they join. Each one gets a waiver, an ID card and an invoice automatically.') }}</p></li>
+      <li class="step"><span class="num">4</span><h3>{{ __('Run it day to day') }}</h3><p>{{ __('Check your dashboard each morning, follow up on defaulters, record instructor pay and keep your books current, from your phone or desktop.') }}</p></li>
     </ol>
   </div>
 </section>
@@ -844,61 +943,54 @@ section{scroll-margin-top:70px}
 <section class="sec alt" id="pricing" aria-labelledby="pricing-title">
   <div class="wrap">
     <div class="sec-head" data-reveal>
-      <span class="kicker">Pricing</span>
-      <h2 id="pricing-title">One plan, everything included</h2>
-      <p class="sub">No feature tiers and no per-member fees. Every feature is included whether you pay monthly or yearly.</p>
+      <span class="kicker">{{ __('Pricing') }}</span>
+      <h2 id="pricing-title">{{ __('One plan, everything included') }}</h2>
+      <p class="sub">{{ __('No feature tiers and no per-member fees. Every feature is included whether you pay monthly or yearly.') }}</p>
     </div>
     <div class="plans">
       <div class="plan" data-reveal>
-        <h3>Monthly</h3>
-        <p class="for">Pay month to month.</p>
-        <div class="price"><span class="cur">$</span><span class="amt">29</span><span class="per">/month</span></div>
-        <p class="bill">Billed monthly. Cancel any time.</p>
-        <a class="btn btn-line btn-lg btn-block" href="#demo">Request a Demo</a>
+        <h3>{{ __('Monthly') }}</h3>
+        <p class="for">{{ __('Pay month to month.') }}</p>
+        <div class="price"><span class="amt">{{ $price['monthly'] }}</span><span class="per">/{{ __('month') }}</span></div>
+        <p class="bill">{{ __('Billed monthly. Cancel any time.') }}</p>
+        <a class="btn btn-line btn-lg btn-block" href="#demo">{{ __('Request a Demo') }}</a>
         <ul class="incl">
-          <li><span class="ck"><svg class="i"><use href="#i-check"/></svg></span>Member enrollment with your own packages</li>
-          <li><span class="ck"><svg class="i"><use href="#i-check"/></svg></span>Waivers, ID cards and invoices, automatic</li>
-          <li><span class="ck"><svg class="i"><use href="#i-check"/></svg></span>Defaulters report and owner dashboard</li>
-          <li><span class="ck"><svg class="i"><use href="#i-check"/></svg></span>Instructor and staff pay management</li>
-          <li><span class="ck"><svg class="i"><use href="#i-check"/></svg></span>Accounting ledger, expenses and reports</li>
-          <li><span class="ck"><svg class="i"><use href="#i-check"/></svg></span>CSV, PDF and print exports</li>
+          @foreach ($incl as $t)
+          <li><span class="ck"><svg class="i"><use href="#i-check"/></svg></span>{{ $t }}</li>
+          @endforeach
         </ul>
       </div>
       <div class="plan best" data-reveal style="--d:120ms">
-        <span class="ribbon">Save $49 a year</span>
-        <h3>Yearly</h3>
-        <p class="for">Same everything, billed once a year.</p>
-        <div class="price"><span class="cur">$</span><span class="amt">299</span><span class="per">/year</span></div>
-        <p class="bill">Billed yearly. Works out to about $25 a month.</p>
-        <a class="btn btn-primary btn-lg btn-block" href="#demo">Request a Demo <svg class="i i-go"><use href="#i-go"/></svg></a>
+        <span class="ribbon">{{ __('Save :amount a year', ['amount' => $saving]) }}</span>
+        <h3>{{ __('Yearly') }}</h3>
+        <p class="for">{{ __('Same everything, billed once a year.') }}</p>
+        <div class="price"><span class="amt">{{ $price['yearly'] }}</span><span class="per">/{{ __('year') }}</span></div>
+        <p class="bill">{{ __('Billed yearly. Works out to about :amount a month.', ['amount' => $price['yearly_per_month']]) }}</p>
+        <a class="btn btn-primary btn-lg btn-block" href="#demo">{{ __('Request a Demo') }} <svg class="i i-go"><use href="#i-go"/></svg></a>
         <ul class="incl">
-          <li><span class="ck"><svg class="i"><use href="#i-check"/></svg></span>Member enrollment with your own packages</li>
-          <li><span class="ck"><svg class="i"><use href="#i-check"/></svg></span>Waivers, ID cards and invoices, automatic</li>
-          <li><span class="ck"><svg class="i"><use href="#i-check"/></svg></span>Defaulters report and owner dashboard</li>
-          <li><span class="ck"><svg class="i"><use href="#i-check"/></svg></span>Instructor and staff pay management</li>
-          <li><span class="ck"><svg class="i"><use href="#i-check"/></svg></span>Accounting ledger, expenses and reports</li>
-          <li><span class="ck"><svg class="i"><use href="#i-check"/></svg></span>CSV, PDF and print exports</li>
+          @foreach ($incl as $t)
+          <li><span class="ck"><svg class="i"><use href="#i-check"/></svg></span>{{ $t }}</li>
+          @endforeach
         </ul>
       </div>
     </div>
-    <p class="plan-note" data-reveal><b>There's no self-serve free trial.</b> Request a free demo and we'll either walk you through Gymnast live or give you a demo login, so you can see exactly how it works with your own packages and pricing before you decide.</p>
+    <p class="cur-note" data-reveal>{{ __('Subscriptions are billed in US dollars (USD) through PayPal. Prices in other currencies are indicative only.') }}
+      @if ($cur !== 'USD') {{ __('Billed price: :monthly/month or :yearly/year.', ['monthly' => $usd['monthly'], 'yearly' => $usd['yearly']]) }} @endif</p>
+    <p class="plan-note" data-reveal><b>{{ __('There\'s no self-serve free trial.') }}</b> {{ __('Request a free demo and we\'ll either walk you through Gymnast live or give you a demo login, so you can see exactly how it works with your own packages and pricing before you decide.') }}</p>
   </div>
 </section>
 
 <section class="sec" id="faq" aria-labelledby="faq-title">
   <div class="wrap">
     <div class="sec-head" data-reveal>
-      <span class="kicker">FAQ</span>
-      <h2 id="faq-title">Questions gym owners ask us</h2>
-      <p class="sub">Something else on your mind? Ask us on your demo call.</p>
+      <span class="kicker">{{ __('FAQ') }}</span>
+      <h2 id="faq-title">{{ __('Questions gym owners ask us') }}</h2>
+      <p class="sub">{{ __('Something else on your mind? Ask us on your demo call.') }}</p>
     </div>
     <div class="faq" data-reveal>
-      <details><summary>How secure is our member and payment data?<span class="pm" aria-hidden="true"></span></summary><div class="ans">Gymnast is built and hosted to handle real member and payment data responsibly, with your gym's data kept separate from every other gym on the platform. We're happy to walk through the specifics of hosting and data handling during your demo.</div></details>
-      <details><summary>We currently run everything on spreadsheets. How hard is it to switch?<span class="pm" aria-hidden="true"></span></summary><div class="ans">Most of the work is entering your current members once. After that Gymnast takes over enrollment, waivers, ID cards and invoicing automatically, and we guide you through the setup during onboarding so you're not doing it alone.</div></details>
-      <details><summary>Can Gymnast handle more than one gym location?<span class="pm" aria-hidden="true"></span></summary><div class="ans">Each gym owner gets their own account. If you run multiple locations, tell us on your demo call and we'll work out with you how member and billing data should be organized across them.</div></details>
-      <details><summary>Can my instructors log in, or is this only for the owner?<span class="pm" aria-hidden="true"></span></summary><div class="ans">Instructors and staff are added to Gymnast so you can track their pay and role. We'll talk through what level of access makes sense for your team during the demo.</div></details>
-      <details><summary>What happens if we want to cancel?<span class="pm" aria-hidden="true"></span></summary><div class="ans">Gymnast is billed monthly or yearly with no lock-in beyond the billing period you choose. If you decide to cancel, it simply won't renew, and we'll help you with the process.</div></details>
-      <details><summary>Is there a free trial, or do I have to buy it first to try it?<span class="pm" aria-hidden="true"></span></summary><div class="ans">There's no self-serve free trial. Instead, you request a free demo and we either walk you through Gymnast live or give you a demo login, so you can see exactly how it works with your own packages and pricing before you decide.</div></details>
+      @foreach ($faq as $x)
+      <details><summary>{{ $x[0] }}<span class="pm" aria-hidden="true"></span></summary><div class="ans">{{ $x[1] }}</div></details>
+      @endforeach
     </div>
   </div>
 </section>
@@ -907,13 +999,13 @@ section{scroll-margin-top:70px}
   <span class="orb orb-3" style="left:auto;right:-160px;bottom:-280px"></span>
   <div class="wrap demo-grid">
     <div data-reveal>
-      <span class="kicker lt">Free demo</span>
-      <h2 id="demo-title">Ready to stop chasing unpaid members and paperwork?</h2>
-      <p class="sub">Request a free demo. We'll walk you through Gymnast live or set you up with a demo login, using your own packages and pricing.</p>
+      <span class="kicker lt">{{ __('Free demo') }}</span>
+      <h2 id="demo-title">{{ __('Ready to stop chasing unpaid members and paperwork?') }}</h2>
+      <p class="sub">{{ __('Request a free demo. We\'ll walk you through Gymnast live or set you up with a demo login, using your own packages and pricing.') }}</p>
       <ol class="next">
-        <li><b>1</b>Tell us about your gym</li>
-        <li><b>2</b>We walk you through it, or send you a demo login</li>
-        <li><b>3</b>Decide with your own packages and pricing</li>
+        <li><b>1</b>{{ __('Tell us about your gym') }}</li>
+        <li><b>2</b>{{ __('We walk you through it, or send you a demo login') }}</li>
+        <li><b>3</b>{{ __('Decide with your own packages and pricing') }}</li>
       </ol>
       <div class="alt-contact">
         <a href="https://wa.me/393522011812" target="_blank" rel="noopener"><svg class="i"><use href="#i-chat"/></svg>WhatsApp +39 352 201 1812</a>
@@ -923,44 +1015,44 @@ section{scroll-margin-top:70px}
 
     <form class="formcard" method="POST" action="{{ route('demo-requests.store') }}" id="demo-form" data-reveal style="--d:120ms" novalidate>
       @csrf
-      <h3>Request a Demo</h3>
-      <p class="fsub">Tell us about your gym and we'll get back to you shortly.</p>
+      <h3>{{ __('Request a Demo') }}</h3>
+      <p class="fsub">{{ __('Tell us about your gym and we\'ll get back to you shortly.') }}</p>
 
       @if (session('status'))
-        <div class="ok-box" role="status"><span class="okc"><svg class="i"><use href="#i-check"/></svg></span><span><b>Thanks, your request is in.</b>We've got your details and will be in touch shortly.</span></div>
+        <div class="ok-box" role="status"><span class="okc"><svg class="i"><use href="#i-check"/></svg></span><span><b>{{ __('Thanks, your request is in.') }}</b>{{ __('We\'ve got your details and will be in touch shortly.') }}</span></div>
       @endif
 
       <div class="frow">
         <div class="field @error('name') bad @enderror">
-          <label for="demo_name">Your name</label>
+          <label for="demo_name">{{ __('Your name') }}</label>
           <input id="demo_name" type="text" name="name" value="{{ old('name') }}" autocomplete="name" required>
           @error('name')<div class="err"><svg class="i"><use href="#i-alert"/></svg>{{ $message }}</div>@enderror
         </div>
         <div class="field @error('gym_name') bad @enderror">
-          <label for="demo_gym">Gym or studio name</label>
+          <label for="demo_gym">{{ __('Gym or studio name') }}</label>
           <input id="demo_gym" type="text" name="gym_name" value="{{ old('gym_name') }}" autocomplete="organization" required>
           @error('gym_name')<div class="err"><svg class="i"><use href="#i-alert"/></svg>{{ $message }}</div>@enderror
         </div>
       </div>
       <div class="frow">
         <div class="field @error('email') bad @enderror">
-          <label for="demo_email">Email</label>
+          <label for="demo_email">{{ __('Email') }}</label>
           <input id="demo_email" type="email" name="email" value="{{ old('email') }}" autocomplete="email" inputmode="email" required>
           @error('email')<div class="err"><svg class="i"><use href="#i-alert"/></svg>{{ $message }}</div>@enderror
         </div>
         <div class="field @error('phone') bad @enderror">
-          <label for="demo_phone">Phone <i>(optional)</i></label>
+          <label for="demo_phone">{{ __('Phone') }} <i>{{ __('(optional)') }}</i></label>
           <input id="demo_phone" type="tel" name="phone" value="{{ old('phone') }}" autocomplete="tel" inputmode="tel">
           @error('phone')<div class="err"><svg class="i"><use href="#i-alert"/></svg>{{ $message }}</div>@enderror
         </div>
       </div>
       <div class="field @error('message') bad @enderror">
-        <label for="demo_message">Anything we should know? <i>(optional)</i></label>
-        <textarea id="demo_message" name="message" rows="3" placeholder="Number of members, how you track payments today...">{{ old('message') }}</textarea>
+        <label for="demo_message">{{ __('Anything we should know?') }} <i>{{ __('(optional)') }}</i></label>
+        <textarea id="demo_message" name="message" rows="3" placeholder="{{ __('Number of members, how you track payments today...') }}">{{ old('message') }}</textarea>
         @error('message')<div class="err"><svg class="i"><use href="#i-alert"/></svg>{{ $message }}</div>@enderror
       </div>
-      <button class="btn btn-primary btn-lg btn-block submit" type="submit"><span class="spin" aria-hidden="true"></span><span class="lbl">Request a Demo</span><svg class="i i-go"><use href="#i-go"/></svg></button>
-      <p class="fine">Free demo, no credit card needed. We only use your details to arrange the demo.</p>
+      <button class="btn btn-primary btn-lg btn-block submit" type="submit"><span class="spin" aria-hidden="true"></span><span class="lbl">{{ __('Request a Demo') }}</span><svg class="i i-go"><use href="#i-go"/></svg></button>
+      <p class="fine">{{ __('Free demo, no credit card needed. We only use your details to arrange the demo.') }}</p>
     </form>
   </div>
 </section>
@@ -971,40 +1063,40 @@ section{scroll-margin-top:70px}
     <div class="ftr-top">
       <div class="ftr-brand">
         <img src="/assets/brand/gymnast-logo-white.png" alt="Gymnast" width="109" height="36" loading="lazy">
-        <p>Gym management software for owners who would rather run their gym than chase spreadsheets, paper waivers and unpaid fees.</p>
+        <p>{{ __('Gym management software for owners who would rather run their gym than chase spreadsheets, paper waivers and unpaid fees.') }}</p>
       </div>
-      <nav class="ftr-col" aria-label="Product">
-        <h4>Product</h4>
-        <a href="#features">Features</a>
-        <a href="#card">ID cards</a>
-        <a href="#pricing">Pricing</a>
-        <a href="#faq">FAQ</a>
-        <a href="#demo">Request a demo</a>
-        <a href="/login">Log in</a>
+      <nav class="ftr-col" aria-label="{{ __('Product') }}">
+        <h4>{{ __('Product') }}</h4>
+        <a href="#features">{{ __('Features') }}</a>
+        <a href="#card">{{ __('ID cards') }}</a>
+        <a href="#pricing">{{ __('Pricing') }}</a>
+        <a href="#faq">{{ __('FAQ') }}</a>
+        <a href="#demo">{{ __('Request a demo') }}</a>
+        <a href="/login">{{ __('Log in') }}</a>
       </nav>
       <div class="ftr-col">
-        <h4>Contact</h4>
+        <h4>{{ __('Contact') }}</h4>
         <a href="mailto:mail@axcore.org"><svg class="i"><use href="#i-mail"/></svg>mail@axcore.org</a>
         <a href="https://wa.me/393522011812" target="_blank" rel="noopener"><svg class="i"><use href="#i-chat"/></svg>WhatsApp +39 352 201 1812</a>
         <a href="https://axcore.org" target="_blank" rel="noopener"><svg class="i"><use href="#i-ext"/></svg>axcore.org</a>
       </div>
       <div class="built">
-        <small>Gymnast is built by</small>
-        <a href="https://axcore.org" target="_blank" rel="noopener" aria-label="Axcore Solutions website"><img src="/assets/brand/axcore-logo-white.png" alt="Axcore Solutions" width="121" height="40" loading="lazy"></a>
-        <p>Axcore Solutions is a software development agency based in Pontedera, Italy, serving clients across Europe, the USA, the UK and the Gulf.</p>
-        <a class="site" href="https://axcore.org" target="_blank" rel="noopener">Visit axcore.org <svg class="i"><use href="#i-ext"/></svg></a>
+        <small>{{ __('Gymnast is built by') }}</small>
+        <a href="https://axcore.org" target="_blank" rel="noopener" aria-label="{{ __('Axcore Solutions website') }}"><img src="/assets/brand/axcore-logo-white.png" alt="Axcore Solutions" width="121" height="40" loading="lazy"></a>
+        <p>{{ __('Axcore Solutions is a software development agency based in Pontedera, Italy, serving clients across Europe, the USA, the UK and the Gulf.') }}</p>
+        <a class="site" href="https://axcore.org" target="_blank" rel="noopener">{{ __('Visit axcore.org') }} <svg class="i"><use href="#i-ext"/></svg></a>
       </div>
     </div>
     <div class="ftr-bot">
-      <span>&copy; {{ date('Y') }} Axcore Solutions. All rights reserved.</span>
-      <nav aria-label="Legal"><a href="https://axcore.org/privacy-policy/" target="_blank" rel="noopener">Privacy</a><a href="https://axcore.org/terms-conditions/" target="_blank" rel="noopener">Terms</a></nav>
+      <span>&copy; {{ date('Y') }} Axcore Solutions. {{ __('All rights reserved.') }}</span>
+      <nav aria-label="{{ __('Legal') }}"><a href="https://db-ip.com" target="_blank" rel="noopener">{{ __('IP Geolocation by DB-IP') }}</a><a href="https://axcore.org/privacy-policy/" target="_blank" rel="noopener">{{ __('Privacy') }}</a><a href="https://axcore.org/terms-conditions/" target="_blank" rel="noopener">{{ __('Terms') }}</a></nav>
     </div>
   </div>
 </footer>
 
 <div class="mcta" id="mcta" aria-hidden="true">
-  <a class="btn btn-primary" href="#demo" tabindex="-1">Request a Demo</a>
-  <a class="btn btn-line" href="/login" tabindex="-1">Log in</a>
+  <a class="btn btn-primary" href="#demo" tabindex="-1">{{ __('Request a Demo') }}</a>
+  <a class="btn btn-line" href="/login" tabindex="-1">{{ __('Log in') }}</a>
 </div>
 
 <script>
@@ -1017,9 +1109,11 @@ section{scroll-margin-top:70px}
   function setMenu(open) {
     hdr.classList.toggle('open', open);
     burger.setAttribute('aria-expanded', open ? 'true' : 'false');
-    burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    burger.setAttribute('aria-label', open ? burger.dataset.close : burger.dataset.open);
   }
   burger.addEventListener('click', function () { setMenu(!hdr.classList.contains('open')); });
+  d.querySelectorAll('[data-sw]').forEach(function (sw) { sw.addEventListener('toggle', function () { if (sw.open) d.querySelectorAll('[data-sw]').forEach(function (o) { if (o !== sw) o.open = false; }); }); });
+  d.addEventListener('click', function (e) { d.querySelectorAll('[data-sw][open]').forEach(function (o) { if (!o.contains(e.target)) o.open = false; }); });
   d.querySelectorAll('.mnav a').forEach(function (a) { a.addEventListener('click', function () { setMenu(false); }); });
   d.querySelector('.scrim').addEventListener('click', function () { setMenu(false); });
   w.addEventListener('resize', function () { if (w.innerWidth >= 980 && hdr.classList.contains('open')) setMenu(false); });
@@ -1053,7 +1147,8 @@ section{scroll-margin-top:70px}
     reveal.forEach(function (el) { io.observe(el); });
   }
 
-  function fmt(n, pre) { return pre + Math.round(n).toLocaleString('en-US'); }
+  var LANG = d.documentElement.lang || 'en';
+  function fmt(n, pre) { return pre + Math.round(n).toLocaleString(LANG); }
   var counters = d.querySelectorAll('[data-count]');
   if (!reduce && hasIO) {
     counters.forEach(function (el) { el.textContent = fmt(0, el.dataset.prefix || ''); });

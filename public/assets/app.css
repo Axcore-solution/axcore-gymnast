@@ -513,3 +513,12 @@ button,input,select,textarea{font:inherit;color:inherit}
   .print-only{display:block}
   [data-animate]{animation:none}
 }
+
+/* language switcher */
+.menu a.on{color:var(--indigo-600);font-weight:600}
+.lang-inline{display:flex;flex-wrap:wrap;gap:4px 6px;justify-content:center;margin-top:14px}
+.lang-inline a{font:600 11.5px var(--font-body);padding:4px 9px;border-radius:999px;border:1px solid var(--border);color:var(--ink-500);background:#fff}
+.lang-inline a:hover{color:var(--indigo-600);border-color:var(--indigo-300)}
+.lang-inline a.on{background:var(--indigo-600);border-color:var(--indigo-600);color:#fff}
+.menu{max-height:calc(100vh - 90px);overflow-y:auto}
+.nowrap-sm{white-space:normal}

@@ -56,7 +56,7 @@ class DashboardController extends Controller
             ->selectRaw("DATE_FORMAT(joined_on, '%Y-%m') ym, COUNT(*) c")->groupBy('ym')->pluck('c', 'ym');
 
         $chart = [
-            'labels' => $months->map(fn ($m) => $m->format('M'))->all(),
+            'labels' => $months->map(fn ($m) => \App\Support\Fmt::month($m))->all(),
             'revenue' => $months->map(fn ($m) => ($revByMonth[$m->format('Y-m')] ?? 0) / 100)->all(),
             'expenses' => $months->map(fn ($m) => ($expByMonth[$m->format('Y-m')] ?? 0) / 100)->all(),
             'joins' => $months->map(fn ($m) => (int) ($joinsByMonth[$m->format('Y-m')] ?? 0))->all(),
@@ -72,7 +72,7 @@ class DashboardController extends Controller
         $hour = (int) now()->format('G');
 
         return view('dashboard', [
-            'greeting' => $hour < 12 ? 'Good morning' : ($hour < 18 ? 'Good afternoon' : 'Good evening'),
+            'greeting' => $hour < 12 ? __('Good morning') : ($hour < 18 ? __('Good afternoon') : __('Good evening')),
             'firstName' => explode(' ', trim(auth()->user()->name))[0],
             'activeMembers' => $activeMembers,
             'totalMembers' => $totalMembers,

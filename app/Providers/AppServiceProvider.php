@@ -38,12 +38,12 @@ class AppServiceProvider extends ServiceProvider
             $url = url(route('password.reset', ['token' => $token, 'email' => $notifiable->getEmailForPasswordReset()], false));
 
             return (new MailMessage)
-                ->subject('Reset your Gymnast password')
-                ->greeting('Hi '.$notifiable->name.',')
-                ->line('We received a request to reset the password for your Gymnast account.')
-                ->action('Choose a new password', $url)
-                ->line('This link expires in 60 minutes. If you did not ask for a reset, you can ignore this email.')
-                ->salutation('The Gymnast team, Axcore Solutions');
+                ->subject(__('Reset your Gymnast password'))
+                ->greeting(__('Hi :name,', ['name' => $notifiable->name]))
+                ->line(__('We received a request to reset the password for your Gymnast account.'))
+                ->action(__('Choose a new password'), $url)
+                ->line(__('This link expires in 60 minutes. If you did not ask for a reset, you can ignore this email.'))
+                ->salutation(__('The Gymnast team, Axcore Solutions'));
         });
     }
 }

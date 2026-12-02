@@ -27,8 +27,8 @@ class AccountingController extends Controller
             'type' => 'in', 'date' => $t->occurred_on, 'title' => $t->reference?->name ?? $t->description, 'sub' => $t->description,
             'amount' => $t->amount(), 'invoice' => $t->id, 'sort' => $t->occurred_on->format('Ymd').str_pad((string) $t->id, 9, '0', STR_PAD_LEFT),
         ])->concat($out->map(fn (Expense $e) => (object) [
-            'type' => 'out', 'date' => $e->spent_on, 'title' => $e->description ?: (self::CATEGORIES[$e->category] ?? ucfirst($e->category)),
-            'sub' => self::CATEGORIES[$e->category] ?? ucfirst($e->category), 'amount' => $e->amount(), 'invoice' => null,
+            'type' => 'out', 'date' => $e->spent_on, 'title' => $e->description ?: __(self::CATEGORIES[$e->category] ?? ucfirst($e->category)),
+            'sub' => __(self::CATEGORIES[$e->category] ?? ucfirst($e->category)), 'amount' => $e->amount(), 'invoice' => null,
             'sort' => $e->spent_on->format('Ymd').str_pad((string) $e->id, 9, '0', STR_PAD_LEFT),
         ]))->sortByDesc('sort')->values();
 
@@ -60,7 +60,7 @@ class AccountingController extends Controller
             'spent_on' => $data['spent_on'],
         ]);
 
-        return back()->with('status', 'Expense recorded');
+        return back()->with('status', __('Expense recorded'));
     }
 
     public function report(Request $request): View
@@ -96,8 +96,8 @@ class AccountingController extends Controller
             $key = $cursor->format('Y-m');
             $monthly[] = [
                 'key' => $key,
-                'label' => $cursor->format('M Y'),
-                'short' => $cursor->format('M'),
+                'label' => \App\Support\Fmt::monthYear($cursor),
+                'short' => \App\Support\Fmt::month($cursor),
                 'income' => $in->filter(fn ($t) => $t->occurred_on->format('Y-m') === $key)->sum(fn ($t) => $t->amount()),
                 'expenses' => $out->filter(fn ($e) => $e->spent_on->format('Y-m') === $key)->sum(fn ($e) => $e->amount()),
             ];

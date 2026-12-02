@@ -18,6 +18,9 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
 
+        // Interface language and landing-page currency (?lang= > cookie > gym setting > browser > en_US).
+        $middleware->web(append: [\Axcore\CoreSaas\Http\Middleware\SetLocale::class]);
+
         // The tenant must be known before route model binding resolves {member}, {package}, etc.
         $middleware->prependToPriorityList(
             before: \Illuminate\Routing\Middleware\SubstituteBindings::class,

@@ -1,48 +1,25 @@
-<?php
 
-namespace App\Support;
 
-use Axcore\CoreSaas\Support\Pdf;
-use Axcore\CoreSaas\Support\Tenant;
-
-final class Money
-{
-    public static function format(float $amount, ?string $currency = null): string
+    private static function compact(float $v): string
     {
-        return Pdf::money($amount, $currency ?? (Tenant::current()?->currency ?: 'USD'));
+        $v = round($v, 1);
+
+        return Currencies::number($v, floor($v) == $v ? 0 : 1);
     }
 
-    public static function symbol(?string $currency = null): string
+    /** Text placed before an animated KPI number: "$" in English, nothing in it/de/pt (symbol follows the number). */
+    public static function prefix(?string $currency = null): string
     {
-        $currency = strtoupper($currency ?? (Tenant::current()?->currency ?: 'USD'));
-
-        return ['USD' => '$', 'EUR' => '€', 'GBP' => '£'][$currency] ?? $currency.' ';
-    }
-
-    /** Round "nice" axis maximum and step for charts. */
-    public static function niceScale(float $max, int $ticks = 4): array
-    {
-        if ($max <= 0) {
-            return ['max' => $ticks, 'step' => 1];
+        if (Locales::base() !== 'en') {
+            return '';
         }
+        $sym = self::symbol($currency);
 
-        $raw = $max / $ticks;
-        $mag = 10 ** floor(log10($raw));
-        $norm = $raw / $mag;
-        $nice = $norm <= 1 ? 1 : ($norm <= 2 ? 2 : ($norm <= 2.5 ? 2.5 : ($norm <= 5 ? 5 : 10)));
-        $step = $nice * $mag;
-
-        return ['max' => $step * $ticks, 'step' => $step];
+        return $sym.(strlen($sym) > 1 || $sym === '₹' ? ' ' : '');
     }
 
-    public static function short(float $value): string
+    public static function suffix(?string $currency = null): string
     {
-        $abs = abs($value);
-
-        return match (true) {
-            $abs >= 1_000_000 => round($value / 1_000_000, 1).'M',
-            $abs >= 1_000 => round($value / 1_000, 1).'k',
-            default => (string) round($value),
-        };
+        return Locales::base() === 'en' ? '' : "\u{00A0}".self::symbol($currency);
     }
 }

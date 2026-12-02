@@ -39,7 +39,7 @@ class ExportController extends Controller
     {
         $tab = array_key_exists((string) $request->query('tab'), MemberController::TABS) ? (string) $request->query('tab') : 'all';
         $members = MemberController::filtered($tab, trim((string) $request->query('q')))->with('package')->orderBy('member_no')->get();
-        $label = ['active' => 'Active', 'overdue' => 'Overdue', 'expiring' => 'Expiring soon', 'cancelled' => 'Cancelled'];
+        $label = ['active' => __('Active'), 'overdue' => __('Overdue'), 'expiring' => __('Expiring soon'), 'cancelled' => __('Cancelled')];
 
         $rows = $members->map(fn (Member $m) => [
             'code' => $m->code(),
@@ -47,27 +47,27 @@ class ExportController extends Controller
             'email' => $m->email,
             'phone' => $m->phone,
             'package' => $m->package?->name,
-            'joined' => ['display' => $m->joined_on->format('M j, Y'), 'raw' => $m->joined_on->toDateString()],
-            'due' => ['display' => $m->next_due_on?->format('M j, Y'), 'raw' => $m->next_due_on?->toDateString()],
+            'joined' => ['display' => \App\Support\Fmt::date($m->joined_on), 'raw' => $m->joined_on->toDateString()],
+            'due' => ['display' => \App\Support\Fmt::date($m->next_due_on), 'raw' => $m->next_due_on?->toDateString()],
             'status' => $label[$m->uiStatus()],
         ])->all();
 
         return [
-            'Members',
+            __('Members'),
             [[
                 'columns' => [
-                    'code' => ['label' => 'ID'], 'name' => ['label' => 'Name'], 'email' => ['label' => 'Email'], 'phone' => ['label' => 'Phone'],
-                    'package' => ['label' => 'Package'], 'joined' => ['label' => 'Joined'], 'due' => ['label' => 'Next due'], 'status' => ['label' => 'Status'],
+                    'code' => ['label' => __('ID')], 'name' => ['label' => __('Name')], 'email' => ['label' => __('Email')], 'phone' => ['label' => __('Phone')],
+                    'package' => ['label' => __('Package')], 'joined' => ['label' => __('Joined')], 'due' => ['label' => __('Next due')], 'status' => ['label' => __('Status')],
                 ],
                 'rows' => $rows,
-                'empty' => 'No members match this filter.',
+                'empty' => __('No members match this filter.'),
             ]],
             [
-                'subtitle' => MemberController::TABS[$tab].' members'.($request->query('q') ? ' matching "'.$request->query('q').'"' : ''),
+                'subtitle' => $request->query('q') ? __(':tab members matching ":q"', ['tab' => __(MemberController::TABS[$tab]), 'q' => $request->query('q')]) : __(':tab members', ['tab' => __(MemberController::TABS[$tab])]),
                 'summary' => [
-                    ['label' => 'Members listed', 'value' => (string) $members->count()],
-                    ['label' => 'Active', 'value' => (string) $members->where('status', 'active')->count()],
-                    ['label' => 'Overdue', 'value' => (string) $members->filter->isDefaulter()->count()],
+                    ['label' => __('Members listed'), 'value' => (string) $members->count()],
+                    ['label' => __('Active'), 'value' => (string) $members->where('status', 'active')->count()],
+                    ['label' => __('Overdue'), 'value' => (string) $members->filter->isDefaulter()->count()],
                 ],
             ],
             'landscape',
@@ -84,42 +84,42 @@ class ExportController extends Controller
         $owed = $overdue->sum(fn (Member $m) => ($m->package?->price_cents ?? 0) / 100);
 
         return [
-            'Defaulters report',
+            __('Defaulters report'),
             [
                 [
-                    'title' => 'Overdue payments',
+                    'title' => __('Overdue payments'),
                     'columns' => [
-                        'code' => ['label' => 'ID'], 'name' => ['label' => 'Name'], 'phone' => ['label' => 'Phone'], 'package' => ['label' => 'Package'],
-                        'due' => ['label' => 'Was due'], 'days' => ['label' => 'Days overdue', 'align' => 'right'], 'amount' => ['label' => 'Amount', 'align' => 'right'],
+                        'code' => ['label' => __('ID')], 'name' => ['label' => __('Name')], 'phone' => ['label' => __('Phone')], 'package' => ['label' => __('Package')],
+                        'due' => ['label' => __('Was due')], 'days' => ['label' => __('Days overdue'), 'align' => 'right'], 'amount' => ['label' => __('Amount'), 'align' => 'right'],
                     ],
                     'rows' => $overdue->map(fn (Member $m) => [
                         'code' => $m->code(), 'name' => $m->name, 'phone' => $m->phone, 'package' => $m->package?->name,
-                        'due' => ['display' => $m->next_due_on->format('M j, Y'), 'raw' => $m->next_due_on->toDateString()],
+                        'due' => ['display' => \App\Support\Fmt::date($m->next_due_on), 'raw' => $m->next_due_on->toDateString()],
                         'days' => (string) $m->daysOverdue(),
                         'amount' => self::money(($m->package?->price_cents ?? 0) / 100),
                     ])->all(),
-                    'empty' => 'Nobody is overdue.',
+                    'empty' => __('Nobody is overdue.'),
                 ],
                 [
-                    'title' => 'Packages ending in the next 7 days',
+                    'title' => __('Packages ending in the next 7 days'),
                     'columns' => [
-                        'code' => ['label' => 'ID'], 'name' => ['label' => 'Name'], 'phone' => ['label' => 'Phone'], 'package' => ['label' => 'Package'],
-                        'ends' => ['label' => 'Ends'], 'left' => ['label' => 'Days left', 'align' => 'right'],
+                        'code' => ['label' => __('ID')], 'name' => ['label' => __('Name')], 'phone' => ['label' => __('Phone')], 'package' => ['label' => __('Package')],
+                        'ends' => ['label' => __('Ends')], 'left' => ['label' => __('Days left'), 'align' => 'right'],
                     ],
                     'rows' => $expiring->map(fn (Member $m) => [
                         'code' => $m->code(), 'name' => $m->name, 'phone' => $m->phone, 'package' => $m->package?->name,
-                        'ends' => ['display' => $m->package_ends_on->format('M j, Y'), 'raw' => $m->package_ends_on->toDateString()],
+                        'ends' => ['display' => \App\Support\Fmt::date($m->package_ends_on), 'raw' => $m->package_ends_on->toDateString()],
                         'left' => (string) today()->diffInDays($m->package_ends_on),
                     ])->all(),
-                    'empty' => 'Nothing ends this week.',
+                    'empty' => __('Nothing ends this week.'),
                 ],
             ],
             [
-                'subtitle' => 'As of '.today()->format('M j, Y'),
+                'subtitle' => __('As of :date', ['date' => \App\Support\Fmt::date(today())]),
                 'summary' => [
-                    ['label' => 'Overdue members', 'value' => (string) $overdue->count()],
-                    ['label' => 'Waiting to be collected', 'value' => Money::format($owed)],
-                    ['label' => 'Ending this week', 'value' => (string) $expiring->count()],
+                    ['label' => __('Overdue members'), 'value' => (string) $overdue->count()],
+                    ['label' => __('Waiting to be collected'), 'value' => Money::format($owed)],
+                    ['label' => __('Ending this week'), 'value' => (string) $expiring->count()],
                 ],
             ],
             'landscape',
@@ -133,24 +133,24 @@ class ExportController extends Controller
         $monthly = fn (Instructor $i) => ($i->pay_frequency === 'weekly' ? $i->pay_cents * 52 / 12 : $i->pay_cents) / 100;
 
         return [
-            'Instructors and payroll',
+            __('Instructors and payroll'),
             [[
                 'columns' => [
-                    'name' => ['label' => 'Name'], 'email' => ['label' => 'Email'], 'phone' => ['label' => 'Phone'],
-                    'pay' => ['label' => 'Pay', 'align' => 'right'], 'freq' => ['label' => 'Frequency'],
-                    'monthly' => ['label' => 'Per month', 'align' => 'right'], 'hired' => ['label' => 'Hired'], 'status' => ['label' => 'Status'],
+                    'name' => ['label' => __('Name')], 'email' => ['label' => __('Email')], 'phone' => ['label' => __('Phone')],
+                    'pay' => ['label' => __('Pay'), 'align' => 'right'], 'freq' => ['label' => __('Frequency')],
+                    'monthly' => ['label' => __('Per month'), 'align' => 'right'], 'hired' => ['label' => __('Hired')], 'status' => ['label' => __('Status')],
                 ],
                 'rows' => $instructors->map(fn (Instructor $i) => [
                     'name' => $i->name, 'email' => $i->email, 'phone' => $i->phone,
-                    'pay' => self::money($i->pay()), 'freq' => ucfirst($i->pay_frequency), 'monthly' => self::money($monthly($i)),
-                    'hired' => ['display' => $i->hired_on->format('M j, Y'), 'raw' => $i->hired_on->toDateString()],
-                    'status' => $i->active ? 'Active' : 'Inactive',
+                    'pay' => self::money($i->pay()), 'freq' => __(ucfirst($i->pay_frequency)), 'monthly' => self::money($monthly($i)),
+                    'hired' => ['display' => \App\Support\Fmt::date($i->hired_on), 'raw' => $i->hired_on->toDateString()],
+                    'status' => $i->active ? __('Active') : __('Inactive'),
                 ])->all(),
-                'empty' => 'No instructors yet.',
+                'empty' => __('No instructors yet.'),
             ]],
             ['summary' => [
-                ['label' => 'Active instructors', 'value' => (string) $instructors->where('active', true)->count()],
-                ['label' => 'Monthly payroll', 'value' => Money::format($instructors->where('active', true)->sum($monthly))],
+                ['label' => __('Active instructors'), 'value' => (string) $instructors->where('active', true)->count()],
+                ['label' => __('Monthly payroll'), 'value' => Money::format($instructors->where('active', true)->sum($monthly))],
             ]],
             'landscape',
             'instructors',
@@ -162,18 +162,18 @@ class ExportController extends Controller
         $packages = Package::withCount(['members as active_count' => fn ($q) => $q->where('status', 'active')])->orderBy('name')->get();
 
         return [
-            'Membership packages',
+            __('Membership packages'),
             [[
                 'columns' => [
-                    'name' => ['label' => 'Package'], 'price' => ['label' => 'Price', 'align' => 'right'], 'term' => ['label' => 'Billing'],
-                    'members' => ['label' => 'Active members', 'align' => 'right'], 'status' => ['label' => 'Status'],
+                    'name' => ['label' => __('Package')], 'price' => ['label' => __('Price'), 'align' => 'right'], 'term' => ['label' => __('Billing')],
+                    'members' => ['label' => __('Active members'), 'align' => 'right'], 'status' => ['label' => __('Status')],
                 ],
                 'rows' => $packages->map(fn (Package $p) => [
                     'name' => $p->name, 'price' => self::money($p->price()),
-                    'term' => $p->duration_months == 1 ? 'Monthly' : $p->duration_months.' months',
-                    'members' => (string) $p->active_count, 'status' => $p->active ? 'Active' : 'Inactive',
+                    'term' => $p->duration_months == 1 ? __('Monthly') : __(':count months', ['count' => $p->duration_months]),
+                    'members' => (string) $p->active_count, 'status' => $p->active ? __('Active') : __('Inactive'),
                 ])->all(),
-                'empty' => 'No packages yet.',
+                'empty' => __('No packages yet.'),
             ]],
             [],
             'portrait',
@@ -188,18 +188,18 @@ class ExportController extends Controller
         $orgId = Tenant::id();
 
         $in = $period->apply(Transaction::with('reference')->where('organization_id', $orgId)->where('direction', 'credit'), 'occurred_on')->get()
-            ->map(fn (Transaction $t) => ['date' => $t->occurred_on, 'id' => 'INV-'.str_pad((string) $t->id, 6, '0', STR_PAD_LEFT), 'desc' => $t->description,
-                'who' => $t->reference?->name, 'cat' => 'Membership', 'in' => $t->amount(), 'out' => 0.0]);
+            ->map(fn (Transaction $t) => ['date' => $t->occurred_on, 'id' => 'INV-'.str_pad((string) $t->id, 6, '0', STR_PAD_LEFT), 'desc' => \App\Support\Fmt::ledger($t->description),
+                'who' => $t->reference?->name, 'cat' => __('Membership'), 'in' => $t->amount(), 'out' => 0.0]);
         $out = $period->apply(Expense::where('organization_id', $orgId), 'spent_on')->get()
-            ->map(fn (Expense $e) => ['date' => $e->spent_on, 'id' => 'EXP-'.str_pad((string) $e->id, 6, '0', STR_PAD_LEFT), 'desc' => $e->description ?: ucfirst($e->category),
-                'who' => null, 'cat' => ucfirst($e->category), 'in' => 0.0, 'out' => $e->amount()]);
+            ->map(fn (Expense $e) => ['date' => $e->spent_on, 'id' => 'EXP-'.str_pad((string) $e->id, 6, '0', STR_PAD_LEFT), 'desc' => $e->description ?: __(AccountingController::CATEGORIES[$e->category] ?? ucfirst($e->category)),
+                'who' => null, 'cat' => __(AccountingController::CATEGORIES[$e->category] ?? ucfirst($e->category)), 'in' => 0.0, 'out' => $e->amount()]);
 
         $balance = 0.0;
         $rows = $in->concat($out)->sortBy(fn ($r) => $r['date']->format('Ymd').$r['id'])->values()->map(function ($r) use (&$balance) {
             $balance += $r['in'] - $r['out'];
 
             return [
-                'date' => ['display' => $r['date']->format('M j, Y'), 'raw' => $r['date']->toDateString()],
+                'date' => ['display' => \App\Support\Fmt::date($r['date']), 'raw' => $r['date']->toDateString()],
                 'ref' => $r['id'], 'desc' => $r['desc'], 'who' => $r['who'], 'cat' => $r['cat'],
                 'in' => $r['in'] ? self::money($r['in']) : '', 'out' => $r['out'] ? self::money($r['out']) : '',
                 'balance' => self::money($balance),
@@ -210,19 +210,19 @@ class ExportController extends Controller
         $totalOut = $out->sum('out');
 
         return [
-            'Cash ledger',
+            __('Cash ledger'),
             [[
                 'columns' => [
-                    'date' => ['label' => 'Date'], 'ref' => ['label' => 'Reference'], 'desc' => ['label' => 'Description'], 'who' => ['label' => 'Member'],
-                    'cat' => ['label' => 'Category'], 'in' => ['label' => 'Money in', 'align' => 'right'], 'out' => ['label' => 'Money out', 'align' => 'right'],
-                    'balance' => ['label' => 'Balance', 'align' => 'right'],
+                    'date' => ['label' => __('Date')], 'ref' => ['label' => __('Reference')], 'desc' => ['label' => __('Description')], 'who' => ['label' => __('Member')],
+                    'cat' => ['label' => __('Category')], 'in' => ['label' => __('Money in'), 'align' => 'right'], 'out' => ['label' => __('Money out'), 'align' => 'right'],
+                    'balance' => ['label' => __('Balance'), 'align' => 'right'],
                 ],
                 'rows' => $rows,
             ]],
             ['subtitle' => $period->label(), 'summary' => [
-                ['label' => 'Money in', 'value' => Money::format($totalIn)],
-                ['label' => 'Money out', 'value' => Money::format($totalOut)],
-                ['label' => 'Net', 'value' => Money::format($totalIn - $totalOut)],
+                ['label' => __('Money in'), 'value' => Money::format($totalIn)],
+                ['label' => __('Money out'), 'value' => Money::format($totalOut)],
+                ['label' => __('Net'), 'value' => Money::format($totalIn - $totalOut)],
             ]],
             'landscape',
             'ledger-'.$period->key,
@@ -235,18 +235,18 @@ class ExportController extends Controller
         $expenses = $period->apply(Expense::where('organization_id', Tenant::id()), 'spent_on')->orderBy('spent_on')->get();
 
         return [
-            'Expenses',
+            __('Expenses'),
             [[
-                'columns' => ['date' => ['label' => 'Date'], 'cat' => ['label' => 'Category'], 'desc' => ['label' => 'Description'], 'amount' => ['label' => 'Amount', 'align' => 'right']],
+                'columns' => ['date' => ['label' => __('Date')], 'cat' => ['label' => __('Category')], 'desc' => ['label' => __('Description')], 'amount' => ['label' => __('Amount'), 'align' => 'right']],
                 'rows' => $expenses->map(fn (Expense $e) => [
-                    'date' => ['display' => $e->spent_on->format('M j, Y'), 'raw' => $e->spent_on->toDateString()],
-                    'cat' => ucfirst($e->category), 'desc' => $e->description, 'amount' => self::money($e->amount()),
+                    'date' => ['display' => \App\Support\Fmt::date($e->spent_on), 'raw' => $e->spent_on->toDateString()],
+                    'cat' => __(AccountingController::CATEGORIES[$e->category] ?? ucfirst($e->category)), 'desc' => $e->description, 'amount' => self::money($e->amount()),
                 ])->all(),
-                'empty' => 'No expenses in this period.',
+                'empty' => __('No expenses in this period.'),
             ]],
             ['subtitle' => $period->label(), 'summary' => [
-                ['label' => 'Total expenses', 'value' => Money::format($expenses->sum(fn ($e) => $e->amount()))],
-                ['label' => 'Entries', 'value' => (string) $expenses->count()],
+                ['label' => __('Total expenses'), 'value' => Money::format($expenses->sum(fn ($e) => $e->amount()))],
+                ['label' => __('Entries'), 'value' => (string) $expenses->count()],
             ]],
             'portrait',
             'expenses-'.$period->key,
@@ -259,28 +259,28 @@ class ExportController extends Controller
         $report = AccountingController::summaryData(Period::fromRequest($request));
 
         return [
-            'Profit and loss',
+            __('Profit and loss'),
             [
                 [
-                    'title' => 'Income',
-                    'columns' => ['label' => ['label' => 'Source'], 'count' => ['label' => 'Payments', 'align' => 'right'], 'amount' => ['label' => 'Amount', 'align' => 'right']],
-                    'rows' => collect($report['incomeByType'])->map(fn ($r) => ['label' => $r['label'], 'count' => (string) $r['count'], 'amount' => self::money($r['amount'])])->all(),
+                    'title' => __('Income'),
+                    'columns' => ['label' => ['label' => __('Source')], 'count' => ['label' => __('Payments'), 'align' => 'right'], 'amount' => ['label' => __('Amount'), 'align' => 'right']],
+                    'rows' => collect($report['incomeByType'])->map(fn ($r) => ['label' => __($r['label']), 'count' => (string) $r['count'], 'amount' => self::money($r['amount'])])->all(),
                 ],
                 [
-                    'title' => 'Expenses by category',
-                    'columns' => ['label' => ['label' => 'Category'], 'count' => ['label' => 'Entries', 'align' => 'right'], 'amount' => ['label' => 'Amount', 'align' => 'right']],
-                    'rows' => collect($report['expensesByCategory'])->map(fn ($r) => ['label' => $r['label'], 'count' => (string) $r['count'], 'amount' => self::money($r['amount'])])->all(),
+                    'title' => __('Expenses by category'),
+                    'columns' => ['label' => ['label' => __('Category')], 'count' => ['label' => __('Entries'), 'align' => 'right'], 'amount' => ['label' => __('Amount'), 'align' => 'right']],
+                    'rows' => collect($report['expensesByCategory'])->map(fn ($r) => ['label' => __($r['label']), 'count' => (string) $r['count'], 'amount' => self::money($r['amount'])])->all(),
                 ],
                 [
-                    'title' => 'Month by month',
-                    'columns' => ['month' => ['label' => 'Month'], 'income' => ['label' => 'Income', 'align' => 'right'], 'expenses' => ['label' => 'Expenses', 'align' => 'right'], 'net' => ['label' => 'Net', 'align' => 'right']],
+                    'title' => __('Month by month'),
+                    'columns' => ['month' => ['label' => __('Month')], 'income' => ['label' => __('Income'), 'align' => 'right'], 'expenses' => ['label' => __('Expenses'), 'align' => 'right'], 'net' => ['label' => __('Net'), 'align' => 'right']],
                     'rows' => collect($report['monthly'])->map(fn ($r) => ['month' => $r['label'], 'income' => self::money($r['income']), 'expenses' => self::money($r['expenses']), 'net' => self::money($r['income'] - $r['expenses'])])->all(),
                 ],
             ],
             ['subtitle' => $report['period']->label(), 'summary' => [
-                ['label' => 'Income', 'value' => Money::format($report['income'])],
-                ['label' => 'Expenses', 'value' => Money::format($report['expenses'])],
-                ['label' => 'Net profit', 'value' => Money::format($report['income'] - $report['expenses'])],
+                ['label' => __('Income'), 'value' => Money::format($report['income'])],
+                ['label' => __('Expenses'), 'value' => Money::format($report['expenses'])],
+                ['label' => __('Net profit'), 'value' => Money::format($report['income'] - $report['expenses'])],
             ]],
             'portrait',
             'profit-and-loss-'.$report['period']->key,
@@ -294,19 +294,19 @@ class ExportController extends Controller
         $payments = $member->payments()->orderBy('occurred_on')->orderBy('id')->get();
 
         return [
-            'Payment statement',
+            __('Payment statement'),
             [[
-                'columns' => ['date' => ['label' => 'Date'], 'ref' => ['label' => 'Invoice'], 'desc' => ['label' => 'Description'], 'amount' => ['label' => 'Amount', 'align' => 'right']],
+                'columns' => ['date' => ['label' => __('Date')], 'ref' => ['label' => __('Invoice')], 'desc' => ['label' => __('Description')], 'amount' => ['label' => __('Amount'), 'align' => 'right']],
                 'rows' => $payments->map(fn (Transaction $t) => [
-                    'date' => ['display' => $t->occurred_on->format('M j, Y'), 'raw' => $t->occurred_on->toDateString()],
-                    'ref' => 'INV-'.str_pad((string) $t->id, 6, '0', STR_PAD_LEFT), 'desc' => $t->description, 'amount' => self::money($t->amount()),
+                    'date' => ['display' => \App\Support\Fmt::date($t->occurred_on), 'raw' => $t->occurred_on->toDateString()],
+                    'ref' => 'INV-'.str_pad((string) $t->id, 6, '0', STR_PAD_LEFT), 'desc' => \App\Support\Fmt::ledger($t->description), 'amount' => self::money($t->amount()),
                 ])->all(),
-                'empty' => 'No payments recorded yet.',
+                'empty' => __('No payments recorded yet.'),
             ]],
-            ['subtitle' => $member->name.' · '.$member->code().' · '.($member->package?->name ?? 'No package'), 'summary' => [
-                ['label' => 'Total paid', 'value' => Money::format($payments->sum(fn ($t) => $t->amount()))],
-                ['label' => 'Payments', 'value' => (string) $payments->count()],
-                ['label' => 'Next due', 'value' => $member->next_due_on?->format('M j, Y') ?? 'Not set'],
+            ['subtitle' => $member->name.' · '.$member->code().' · '.($member->package?->name ?? __('No package')), 'summary' => [
+                ['label' => __('Total paid'), 'value' => Money::format($payments->sum(fn ($t) => $t->amount()))],
+                ['label' => __('Payments'), 'value' => (string) $payments->count()],
+                ['label' => __('Next due'), 'value' => \App\Support\Fmt::date($member->next_due_on) ?: __('Not set')],
             ]],
             'portrait',
             'statement-'.$member->code(),

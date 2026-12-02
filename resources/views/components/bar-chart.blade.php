@@ -10,11 +10,11 @@
   $sym = \App\Support\Money::symbol();
   $i = 0;
 @endphp
-<svg class="chart" viewBox="0 0 {{ $W }} {{ $H }}" role="img" aria-label="Chart">
+<svg class="chart" viewBox="0 0 {{ $W }} {{ $H }}" role="img" aria-label="{{ __('Chart') }}">
   @for ($t = 0; $t <= 4; $t++)
     @php $v = $scale['step'] * $t; $y = $padT + $plotH - ($v / $scale['max']) * $plotH; @endphp
     <line class="gridline" x1="{{ $padL }}" x2="{{ $W - $padR }}" y1="{{ round($y, 1) }}" y2="{{ round($y, 1) }}" />
-    <text class="axis" x="{{ $padL - 10 }}" y="{{ round($y + 4, 1) }}" text-anchor="end">{{ $money ? $sym.\App\Support\Money::short($v) : \App\Support\Money::short($v) }}</text>
+    <text class="axis" x="{{ $padL - 10 }}" y="{{ round($y + 4, 1) }}" text-anchor="end">{{ $money ? \App\Support\Money::prefix().\App\Support\Money::short($v).\App\Support\Money::suffix() : \App\Support\Money::short($v) }}</text>
   @endfor
   @foreach ($labels as $g => $label)
     @php $gx = $padL + $g * $groupW + ($groupW - $groupInner) / 2; @endphp
@@ -26,7 +26,7 @@
       @endphp
       @if ($h > 0)
         <rect class="bar" style="--i:{{ $i++ }}" x="{{ round($x, 1) }}" y="{{ round($padT + $plotH - $h, 1) }}" width="{{ round($barW, 1) }}" height="{{ round($h, 1) }}" rx="5" fill="{{ $ser['color'] }}"
-          data-tip="{{ $ser['name'] }}: {{ $money ? \App\Support\Money::format($val) : number_format($val) }}" data-tip-sub="{{ $label }}" />
+          data-tip="{{ $ser['name'] }}: {{ $money ? \App\Support\Money::format($val) : \App\Support\Fmt::number($val) }}" data-tip-sub="{{ $label }}" />
       @endif
     @endforeach
     <text class="axis" x="{{ round($padL + $g * $groupW + $groupW / 2, 1) }}" y="{{ $H - 8 }}" text-anchor="middle">{{ $label }}</text>

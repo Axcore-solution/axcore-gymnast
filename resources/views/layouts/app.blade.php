@@ -1,41 +1,41 @@
 @php
   $nav = [
-    ['Overview', [
-      ['dashboard', 'Dashboard', 'dashboard', 'dashboard'],
-      ['members.index', 'Members', 'users', 'members.*'],
-      ['defaulters.index', 'Defaulters', 'alert', 'defaulters.*'],
+    [__('Overview'), [
+      ['dashboard', __('Dashboard'), 'dashboard', 'dashboard'],
+      ['members.index', __('Members'), 'users', 'members.*'],
+      ['defaulters.index', __('Defaulters'), 'alert', 'defaulters.*'],
     ]],
-    ['Manage', [
-      ['packages.index', 'Packages', 'package', 'packages.*'],
-      ['instructors.index', 'Instructors', 'dumbbell', 'instructors.*'],
+    [__('Manage'), [
+      ['packages.index', __('Packages'), 'package', 'packages.*'],
+      ['instructors.index', __('Instructors'), 'dumbbell', 'instructors.*'],
     ]],
-    ['Finance', [
-      ['accounting.index', 'Accounting', 'wallet', 'accounting.index'],
-      ['accounting.report', 'Reports', 'chart', 'accounting.report'],
+    [__('Finance'), [
+      ['accounting.index', __('Accounting'), 'wallet', 'accounting.index'],
+      ['accounting.report', __('Reports'), 'chart', 'accounting.report'],
     ]],
-    ['Account', [
-      ['settings.edit', 'Gym profile', 'building', 'settings.*'],
-      ['billing.index', 'Billing', 'credit-card', 'billing.*'],
+    [__('Account'), [
+      ['settings.edit', __('Gym profile'), 'building', 'settings.*'],
+      ['billing.index', __('Billing'), 'credit-card', 'billing.*'],
     ]],
   ];
   $flash = [];
   if (session('status')) $flash[] = ['type' => 'success', 'title' => session('status'), 'message' => session('status_detail')];
   if (session('error')) $flash[] = ['type' => 'error', 'title' => session('error'), 'message' => null];
-  if ($errors->any()) $flash[] = ['type' => 'error', 'title' => 'Please check the form', 'message' => $errors->first()];
+  if ($errors->any()) $flash[] = ['type' => 'error', 'title' => __('Please check the form'), 'message' => $errors->first()];
   $planLabel = $subscription
       ? ($subscription->status === 'trialing' && $subscription->trial_ends_at
-          ? 'Trial · '.max(0, (int) ceil(now()->diffInDays($subscription->trial_ends_at, false))).' days left'
-          : ucfirst($subscription->plan).' plan')
-      : 'No active plan';
+          ? __('Trial · :count days left', ['count' => max(0, (int) ceil(now()->diffInDays($subscription->trial_ends_at, false)))])
+          : __(':plan plan', ['plan' => __(ucfirst($subscription->plan))]))
+      : __('No active plan');
 @endphp
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ \Axcore\CoreSaas\Support\Locales::htmlLang() }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0a0e23">
-<title>@yield('title', 'Dashboard') · Gymnast</title>
+<title>@yield('title', __('Dashboard')) · Gymnast</title>
 <link rel="icon" href="/assets/brand/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="/assets/brand/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
@@ -48,10 +48,10 @@
 </head>
 <body>
 <div class="shell">
-  <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+  <aside class="sidebar" id="sidebar" aria-label="{{ __('Main navigation') }}">
     <div class="sidebar-logo">
-      <a href="{{ route('dashboard') }}" aria-label="Gymnast home"><img src="/assets/brand/gymnast-logo-white.png" alt="Gymnast" width="130" height="28"></a>
-      <button class="btn btn-ghost btn-icon btn-sm menu-close" type="button" data-drawer-toggle aria-label="Close menu" style="color:#fff;display:none"><x-icon name="x" /></button>
+      <a href="{{ route('dashboard') }}" aria-label="{{ __('Gymnast home') }}"><img src="/assets/brand/gymnast-logo-white.png" alt="Gymnast" width="130" height="28"></a>
+      <button class="btn btn-ghost btn-icon btn-sm menu-close" type="button" data-drawer-toggle aria-label="{{ __('Close menu') }}" style="color:#fff;display:none"><x-icon name="x" /></button>
     </div>
 
     @foreach ($nav as [$group, $items])
@@ -82,7 +82,7 @@
         </span>
       </a>
       <a class="made-by" href="https://axcore.org" target="_blank" rel="noopener">
-        <img src="/assets/brand/axcore-mark-white.png" alt="" width="18" height="18"> Built by Axcore Solutions
+        <img src="/assets/brand/axcore-mark-white.png" alt="" width="18" height="18"> {{ __('Built by Axcore Solutions') }}
       </a>
     </div>
   </aside>
@@ -90,36 +90,38 @@
 
   <div class="main">
     <header class="topbar">
-      <button class="btn btn-ghost btn-icon menu-btn" type="button" data-drawer-toggle aria-label="Open menu" aria-controls="sidebar"><x-icon name="menu" :size="22" /></button>
-      <a class="mobile-brand" href="{{ route('dashboard') }}" aria-label="Gymnast home"><img src="/assets/brand/icon-192.png" alt="" style="border-radius:9px"></a>
+      <button class="btn btn-ghost btn-icon menu-btn" type="button" data-drawer-toggle aria-label="{{ __('Open menu') }}" aria-controls="sidebar"><x-icon name="menu" :size="22" /></button>
+      <a class="mobile-brand" href="{{ route('dashboard') }}" aria-label="{{ __('Gymnast home') }}"><img src="/assets/brand/icon-192.png" alt="" style="border-radius:9px"></a>
       <div class="crumbs">
         <small>{{ $org?->name }}</small>
-        <strong>@yield('title', 'Dashboard')</strong>
+        <strong>@yield('title', __('Dashboard'))</strong>
       </div>
 
       <form class="topbar-search" action="{{ route('members.index') }}" method="GET" role="search">
         <x-icon name="search" :size="17" />
-        <input type="search" name="q" placeholder="Search members by name, email or ID" value="{{ request()->routeIs('members.index') ? request('q') : '' }}" aria-label="Search members">
+        <input type="search" name="q" placeholder="{{ __('Search members by name, email or ID') }}" value="{{ request()->routeIs('members.index') ? request('q') : '' }}" aria-label="{{ __('Search members') }}">
         <kbd>/</kbd>
       </form>
 
       <div class="topbar-actions">
-        <a href="{{ route('members.create') }}" class="btn btn-primary enroll-btn"><x-icon name="user-plus" :size="17" /> Enroll member</a>
+        <a href="{{ route('members.create') }}" class="btn btn-primary enroll-btn"><x-icon name="user-plus" :size="17" /> {{ __('Enroll member') }}</a>
         <div class="dropdown">
-          <button type="button" class="avatar-btn" data-dropdown-toggle aria-label="Account menu">
+          <button type="button" class="avatar-btn" data-dropdown-toggle aria-label="{{ __('Account menu') }}">
             <x-avatar :name="auth()->user()->name" />
-            <span class="avatar-meta"><b>{{ \Illuminate\Support\Str::limit(auth()->user()->name, 22) }}</b><small>Owner</small></span>
+            <span class="avatar-meta"><b>{{ \Illuminate\Support\Str::limit(auth()->user()->name, 22) }}</b><small>{{ __('Owner') }}</small></span>
             <x-icon name="chevron-down" :size="16" class="faint" />
           </button>
           <div class="menu" role="menu">
             <div class="hd">{{ auth()->user()->email }}</div>
-            <a href="{{ route('settings.edit') }}" role="menuitem"><x-icon name="building" :size="17" /> Gym profile</a>
-            <a href="{{ route('billing.index') }}" role="menuitem"><x-icon name="credit-card" :size="17" /> Billing</a>
+            <a href="{{ route('settings.edit') }}" role="menuitem"><x-icon name="building" :size="17" /> {{ __('Gym profile') }}</a>
+            <a href="{{ route('billing.index') }}" role="menuitem"><x-icon name="credit-card" :size="17" /> {{ __('Billing') }}</a>
             <a href="https://axcore.org" target="_blank" rel="noopener" role="menuitem"><x-icon name="external" :size="17" /> Axcore Solutions</a>
+            <div class="sep"></div>
+            @include('partials.lang-menu')
             <div class="sep"></div>
             <form method="POST" action="{{ route('logout') }}">
               @csrf
-              <button type="submit" role="menuitem"><x-icon name="log-out" :size="17" /> Log out</button>
+              <button type="submit" role="menuitem"><x-icon name="log-out" :size="17" /> {{ __('Log out') }}</button>
             </form>
           </div>
         </div>
@@ -132,24 +134,25 @@
 
     <footer class="app-footer">
       <span>© {{ date('Y') }} {{ $org?->name }}</span>
-      <span>Gymnast is a product of <a href="https://axcore.org" target="_blank" rel="noopener">Axcore Solutions · axcore.org</a></span>
+      <span>{{ __('Gymnast is a product of') }} <a href="https://axcore.org" target="_blank" rel="noopener">Axcore Solutions · axcore.org</a></span>
     </footer>
   </div>
 </div>
 
-<nav class="bottom-nav" aria-label="Quick navigation">
-  <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'active' : '' }}"><x-icon name="dashboard" :size="21" />Home</a>
-  <a href="{{ route('members.index') }}" class="{{ request()->routeIs('members.*') && ! request()->routeIs('members.create') ? 'active' : '' }}"><x-icon name="users" :size="21" />Members</a>
-  <a href="{{ route('members.create') }}" aria-label="Enroll member"><span class="fab"><x-icon name="plus" :size="24" :stroke="2.4" /></span></a>
+<nav class="bottom-nav" aria-label="{{ __('Quick navigation') }}">
+  <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'active' : '' }}"><x-icon name="dashboard" :size="21" />{{ __('Home') }}</a>
+  <a href="{{ route('members.index') }}" class="{{ request()->routeIs('members.*') && ! request()->routeIs('members.create') ? 'active' : '' }}"><x-icon name="users" :size="21" />{{ __('Members') }}</a>
+  <a href="{{ route('members.create') }}" aria-label="{{ __('Enroll member') }}"><span class="fab"><x-icon name="plus" :size="24" :stroke="2.4" /></span></a>
   <a href="{{ route('defaulters.index') }}" class="{{ request()->routeIs('defaulters.*') ? 'active' : '' }}">
-    <x-icon name="alert" :size="21" />Dues
+    <x-icon name="alert" :size="21" />{{ __('Dues') }}
     @if ($overdueCount > 0)<span class="badge-dot"></span>@endif
   </a>
-  <button type="button" data-drawer-toggle><x-icon name="menu" :size="21" />More</button>
+  <button type="button" data-drawer-toggle><x-icon name="menu" :size="21" />{{ __('More') }}</button>
 </nav>
 
 <div class="toasts" aria-live="polite"></div>
 <script type="application/json" id="flash-data">@json($flash)</script>
+@include('partials.i18n-js')
 <script src="/assets/app.js?v={{ $assetVersion }}" defer></script>
 @stack('scripts')
 </body>

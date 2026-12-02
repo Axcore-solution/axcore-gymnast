@@ -27,7 +27,7 @@ class PackageController extends Controller
         $data = $this->validated($request);
         Package::create($data);
 
-        return redirect()->route('packages.index')->with('status', 'Package created')->with('status_detail', $data['name'].' is ready to use when enrolling members.');
+        return redirect()->route('packages.index')->with('status', __('Package created'))->with('status_detail', __(':name is ready to use when enrolling members.', ['name' => $data['name']]));
     }
 
     public function edit(Package $package): View
@@ -39,15 +39,15 @@ class PackageController extends Controller
     {
         $package->update($this->validated($request));
 
-        return redirect()->route('packages.index')->with('status', 'Package updated');
+        return redirect()->route('packages.index')->with('status', __('Package updated'));
     }
 
     public function destroy(Package $package): RedirectResponse
     {
         $package->update(['active' => ! $package->active]);
 
-        return redirect()->route('packages.index')->with('status', $package->active ? 'Package reactivated' : 'Package archived')
-            ->with('status_detail', $package->active ? null : 'Existing members keep it; it is hidden when enrolling new members.');
+        return redirect()->route('packages.index')->with('status', $package->active ? __('Package reactivated') : __('Package archived'))
+            ->with('status_detail', $package->active ? null : __('Existing members keep it; it is hidden when enrolling new members.'));
     }
 
     protected function validated(Request $request): array

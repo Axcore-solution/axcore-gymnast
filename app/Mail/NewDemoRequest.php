@@ -18,7 +18,9 @@ class NewDemoRequest extends Mailable implements ShouldQueue
 
     public function build(): static
     {
-        return $this->subject('New Gymnast demo request: '.$this->demoRequest->gym_name)
+        // Internal notification: always English, whatever language the visitor used.
+        return $this->locale('en_US')
+            ->subject('New Gymnast demo request: '.$this->demoRequest->gym_name)
             ->view('mail.demo-request');
     }
 }

@@ -82,5 +82,6 @@ Route::middleware(['auth', 'tenant', 'share.tenant', 'subscription.active'])->gr
     Route::get('/export/{dataset}', ExportController::class)->name('export')->whereIn('dataset', ExportController::DATASETS);
 
     Route::get('/settings', [OrganizationSettingsController::class, 'edit'])->name('settings.edit');
+    Route::get('/settings/language/{code}', [OrganizationSettingsController::class, 'language'])->name('settings.language');
     Route::put('/settings', [OrganizationSettingsController::class, 'update'])->name('settings.update');
 });
