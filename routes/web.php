@@ -22,18 +22,18 @@ Route::get('/', fn () => view('landing'))->name('home');
 
 Route::post('/demo-requests', [DemoRequestController::class, 'store'])
     ->name('demo-requests.store')
-    ->middleware('throttle:10,1');
+    ->middleware('throttle:10,1,demo');
 
 // Membership card QR codes point here
-Route::get('/v/{token}', [VerifyController::class, 'show'])->name('verify')->middleware('throttle:60,1');
+Route::get('/v/{token}', [VerifyController::class, 'show'])->name('verify')->middleware('throttle:60,1,verify');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'show'])->name('login');
-    Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:10,1');
+    Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:10,1,login');
     Route::get('/forgot-password', [PasswordResetController::class, 'request'])->name('password.request');
-    Route::post('/forgot-password', [PasswordResetController::class, 'email'])->name('password.email')->middleware('throttle:5,1');
+    Route::post('/forgot-password', [PasswordResetController::class, 'email'])->name('password.email')->middleware('throttle:5,1,forgot');
     Route::get('/reset-password/{token}', [PasswordResetController::class, 'edit'])->name('password.reset');
-    Route::post('/reset-password', [PasswordResetController::class, 'update'])->name('password.update')->middleware('throttle:10,1');
+    Route::post('/reset-password', [PasswordResetController::class, 'update'])->name('password.update')->middleware('throttle:10,1,reset');
 });
 Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 
