@@ -7,7 +7,6 @@ use App\Models\OrgSignup;
 use App\Models\User;
 use Axcore\CoreSaas\Models\PlanSubscription;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Mail;
 
 /**
@@ -58,7 +57,13 @@ class TrialReminders extends Command
 
             try {
                 $locale = in_array($org->locale, \Axcore\CoreSaas\Support\Locales::codes(), true) ? $org->locale : 'en_US';
-                $mail = App::withLocale($locale, fn () => TrialMail::reminder($org, $sub, $owner->name, $ended));
+                $previous = app()->getLocale();
+                app()->setLocale($locale); // the mail body is translated when the mailable is built
+                try {
+                    $mail = TrialMail::reminder($org, $sub, $owner->name, $ended);
+                } finally {
+                    app()->setLocale($previous);
+                }
                 Mail::to($owner->email)->send($mail);
                 $sent++;
                 $this->line(($ended ? 'ended' : 'soon').": {$owner->email}");
