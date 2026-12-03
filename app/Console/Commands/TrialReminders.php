@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Mail;
  */
 class TrialReminders extends Command
 {
-    protected $signature = 'gymnast:trial-reminders';
+    protected $signature = 'gymnast:trial-reminders {--org= : Only this organization id (for testing)}';
 
     protected $description = 'Send the 3-days-left and trial-ended reminder emails to gym owners';
 
@@ -25,7 +25,9 @@ class TrialReminders extends Command
     {
         $sent = 0;
 
-        PlanSubscription::where('status', 'trialing')->whereNotNull('trial_ends_at')->with('organization')->each(function (PlanSubscription $sub) use (&$sent) {
+        PlanSubscription::where('status', 'trialing')->whereNotNull('trial_ends_at')
+            ->when($this->option('org'), fn ($q, $id) => $q->where('organization_id', (int) $id))
+            ->with('organization')->each(function (PlanSubscription $sub) use (&$sent) {
             $org = $sub->organization;
             if (! $org) {
                 return;

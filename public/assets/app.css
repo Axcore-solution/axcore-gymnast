@@ -703,3 +703,8 @@ html[data-rail="1"] body:not(.drawer-open) .trial-pill{display:none}
 :root[data-theme="dark"] .trial-bar.soon{background:rgba(251,191,36,.12);border-color:rgba(251,191,36,.3);color:#fde7a8}
 :root[data-theme="dark"] .trial-bar.soon a{color:#fff}
 @media (max-width:760px){.trial-bar{margin-bottom:12px;font-size:13px}}
+@media (pointer:coarse),(max-width:1179px){
+  .auth-card .alt a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px}
+  .trial-bar a{min-height:44px}
+  .trial-pill{display:flex;align-items:center;justify-content:center;min-height:44px}
+}
