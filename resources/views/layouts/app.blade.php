@@ -34,7 +34,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0a0e23">
+<meta name="theme-color" content="#f3f4f9">
+@include('partials.theme-head')
 <title>@yield('title', __('Dashboard')) · Gymnast</title>
 <link rel="icon" href="/assets/brand/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="/assets/brand/favicon-32.png">
@@ -50,15 +51,17 @@
 <div class="shell">
   <aside class="sidebar" id="sidebar" aria-label="{{ __('Main navigation') }}">
     <div class="sidebar-logo">
-      <a href="{{ route('dashboard') }}" aria-label="{{ __('Gymnast home') }}"><img src="/assets/brand/gymnast-logo-white.png" alt="Gymnast" width="130" height="28"></a>
-      <button class="btn btn-ghost btn-icon btn-sm menu-close" type="button" data-drawer-toggle aria-label="{{ __('Close menu') }}" style="color:#fff;display:none"><x-icon name="x" /></button>
+      <a class="logo-full" href="{{ route('dashboard') }}" aria-label="{{ __('Gymnast home') }}"><img src="/assets/brand/gymnast-logo-white-trim.png" alt="Gymnast" width="128" height="30"></a>
+      <a class="logo-mark" href="{{ route('dashboard') }}" aria-label="{{ __('Gymnast home') }}" tabindex="-1"><img src="/assets/brand/gymnast-mark-white.png" alt="" width="34" height="34"></a>
+      <button class="btn btn-ghost btn-icon sidebar-toggle" type="button" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" aria-label="{{ __('Collapse menu') }}"><x-icon name="chevrons-left" :size="19" class="i-collapse" /><x-icon name="chevrons-right" :size="19" class="i-expand" /></button>
+      <button class="btn btn-ghost btn-icon btn-sm menu-close" type="button" data-drawer-toggle aria-label="{{ __('Close menu') }}"><x-icon name="x" /></button>
     </div>
 
     @foreach ($nav as [$group, $items])
       <div class="nav-group">
         <div class="nav-label">{{ $group }}</div>
         @foreach ($items as [$route, $label, $icon, $pattern])
-          <a href="{{ route($route) }}" class="nav-link {{ request()->routeIs($pattern) ? 'active' : '' }}" @if (request()->routeIs($pattern)) aria-current="page" @endif>
+          <a href="{{ route($route) }}" class="nav-link {{ request()->routeIs($pattern) ? 'active' : '' }}" data-label="{{ $label }}" @if (request()->routeIs($pattern)) aria-current="page" @endif>
             <x-icon :name="$icon" :size="19" />
             <span>{{ $label }}</span>
             @if ($route === 'defaulters.index' && $overdueCount > 0)
@@ -76,13 +79,13 @@
         @else
           <span class="gym-logo initials">{{ $org?->initials() }}</span>
         @endif
-        <span style="min-width:0">
+        <span class="gc-text" style="min-width:0">
           <b>{{ $org?->name }}</b>
           <small>{{ $planLabel }}</small>
         </span>
       </a>
       <a class="made-by" href="https://axcore.org" target="_blank" rel="noopener">
-        <img src="/assets/brand/axcore-mark-white.png" alt="" width="18" height="18"> {{ __('Built by Axcore Solutions') }}
+        <img src="/assets/brand/axcore-mark-white.png" alt="" width="18" height="18"> <span>{{ __('Built by Axcore Solutions') }}</span>
       </a>
     </div>
   </aside>
@@ -104,6 +107,7 @@
       </form>
 
       <div class="topbar-actions">
+        @include('partials.theme-toggle')
         <a href="{{ route('members.create') }}" class="btn btn-primary enroll-btn"><x-icon name="user-plus" :size="17" /> {{ __('Enroll member') }}</a>
         <div class="dropdown">
           <button type="button" class="avatar-btn" data-dropdown-toggle aria-label="{{ __('Account menu') }}">
@@ -116,6 +120,8 @@
             <a href="{{ route('settings.edit') }}" role="menuitem"><x-icon name="building" :size="17" /> {{ __('Gym profile') }}</a>
             <a href="{{ route('billing.index') }}" role="menuitem"><x-icon name="credit-card" :size="17" /> {{ __('Billing') }}</a>
             <a href="https://axcore.org" target="_blank" rel="noopener" role="menuitem"><x-icon name="external" :size="17" /> Axcore Solutions</a>
+            <div class="sep"></div>
+            @include('partials.theme-menu')
             <div class="sep"></div>
             @include('partials.lang-menu')
             <div class="sep"></div>

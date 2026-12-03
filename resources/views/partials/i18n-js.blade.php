@@ -5,6 +5,10 @@
     'confirm' => __('Confirm'),
     'cancel' => __('Cancel'),
     'dismiss' => __('Dismiss'),
+    'themeToDark' => __('Switch to dark theme'),
+    'themeToLight' => __('Switch to light theme'),
+    'collapseMenu' => __('Collapse menu'),
+    'expandMenu' => __('Expand menu'),
     'signed' => __('Signed. Thank you.'),
   ];
 @endphp

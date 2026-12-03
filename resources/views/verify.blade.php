@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#0a0e23">
+<meta name="theme-color" content="#f3f4f9">
+@include('partials.theme-head')
 <title>{{ __('Membership check') }} · {{ $org->name }}</title>
 <link rel="icon" href="/assets/brand/favicon.ico" sizes="any">
 <link rel="stylesheet" href="/assets/app.css?v={{ $assetVersion }}">
@@ -25,6 +26,7 @@
 </style>
 </head>
 <body>
+  <div class="auth-tools">@include('partials.theme-toggle')</div>
   <main class="card vcard" data-animate>
     @if ($org->logoUrl())
       <img class="logo" src="{{ $org->logoUrl() }}" alt="{{ $org->name }}">
@@ -46,5 +48,7 @@
     <p class="made">{{ __('Verified by Gymnast · Powered by') }} <a href="https://axcore.org" target="_blank" rel="noopener">Axcore Solutions</a></p>
   </main>
 @include('partials.lang-inline')
+@include('partials.i18n-js')
+<script src="/assets/app.js?v={{ $assetVersion }}" defer></script>
 </body>
 </html>
