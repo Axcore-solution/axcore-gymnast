@@ -2,6 +2,9 @@
 @section('title', __('Billing'))
 @section('content')
 @php
+  $statusLabel = fn ($s) => $s === 'trialing' ? __('Trial') : ($s === 'past_due' ? __('Past due') : __(ucfirst($s)));
+  $providerLabel = fn ($p) => $p === 'stripe' ? __('Card (Stripe)') : ($p === 'paypal' ? 'PayPal' : null);
+  $endsOn = $subscription && $subscription->cancel_at_period_end && $subscription->renews_at;
   $trialDays = $subscription && $subscription->status === 'trialing' && $subscription->trial_ends_at ? max(0, (int) ceil(now()->diffInDays($subscription->trial_ends_at, false))) : null;
 @endphp
 <div class="page-head" data-animate>
@@ -20,7 +23,7 @@
         <h2 style="font-size:22px;margin-top:4px">{{ $subscription ? __(ucfirst($subscription->plan)) : __('No active plan') }}</h2>
       </div>
       @if ($subscription)
-        <span class="badge {{ $subscription->isActive() ? 'badge-success' : 'badge-warning' }}">{{ $subscription->status === 'trialing' ? __('Trial') : __(ucfirst($subscription->status)) }}</span>
+        <span class="badge {{ $subscription->isActive() ? 'badge-success' : 'badge-warning' }}">{{ $statusLabel($subscription->status) }}</span>
       @endif
     </div>
     @if (! is_null($trialDays))
@@ -29,16 +32,24 @@
         <div class="progress"><span style="width:{{ min(100, max(4, (14 - $trialDays) / 14 * 100)) }}%"></span></div>
       </div>
     @endif
-    @if ($subscription?->renews_at)
-      <p class="muted mt-4">{{ __('Next renewal on :date.', ['date' => \App\Support\Fmt::date($subscription->renews_at)]) }}</p>
+    @if ($subscription && $subscription->provider && $providerLabel($subscription->provider))
+      <p class="muted mt-4" data-billing-provider>{{ __('Paying with :provider.', ['provider' => $providerLabel($subscription->provider)]) }}</p>
     @endif
-    @if ($subscription && $subscription->status === 'active')
-      <form method="POST" action="{{ route('billing.cancel') }}" class="mt-4" data-confirm="{{ __('Your plan stays active until the end of the current period, then stops renewing.') }}" data-confirm-title="{{ __('Cancel your plan?') }}" data-confirm-label="{{ __('Cancel plan') }}">
+    @if ($endsOn)
+      <p class="muted mt-4" data-billing-ends>{{ __('Your subscription is cancelled and ends on :date. You keep full access until then.', ['date' => \App\Support\Fmt::date($subscription->renews_at)]) }}</p>
+    @elseif ($subscription?->renews_at)
+      <p class="muted mt-4" data-billing-renews>{{ __('Next renewal on :date.', ['date' => \App\Support\Fmt::date($subscription->renews_at)]) }}</p>
+    @endif
+    @if ($subscription && $subscription->status === 'past_due')
+      <div class="callout danger mt-4"><x-icon name="lock" :size="20" /><div>{{ __('Your last payment did not go through. You still have access for now; please pay again below to keep your plan.') }}</div></div>
+    @endif
+    @if ($subscription && $subscription->status === 'active' && ! $subscription->cancel_at_period_end)
+      <form method="POST" action="{{ route('billing.cancel') }}" class="mt-4" data-confirm="{{ __('Your plan stays active until the end of the current period, then stops renewing.') }}" data-confirm-title="{{ __('Cancel your subscription?') }}" data-confirm-label="{{ __('Cancel subscription') }}">
         @csrf
-        <button type="submit" class="btn btn-danger btn-sm">{{ __('Cancel plan') }}</button>
+        <button type="submit" class="btn btn-danger btn-sm">{{ __('Cancel subscription') }}</button>
       </form>
     @endif
-    <div class="callout info mt-6"><x-icon name="shield" :size="20" /><div>{!! __('Payments are handled securely by :paypal. Gymnast never sees or stores your card details.', ['paypal' => '<b>PayPal</b>']) !!}</div></div>
+    <div class="callout info mt-6"><x-icon name="shield" :size="20" /><div>{{ __('Payments are handled securely by Stripe and PayPal. Gymnast never sees or stores your card details.') }}</div></div>
   </section>
 
   <section class="card card-pad" data-animate style="--i:2">
@@ -47,26 +58,27 @@
   </section>
 </div>
 
-@if (! $subscription || $subscription->status !== 'active')
+@if (! $subscription || $subscription->status !== 'active' || $subscription->cancel_at_period_end)
   <div class="grid grid-2 mt-6">
-    @foreach ([['monthly', __('Monthly'), 29, __('per month'), __('Pay month to month, cancel any time.'), false], ['yearly', __('Yearly'), 299, __('per year'), __('Same everything, billed once a year. Two months free.'), true]] as $i => [$key, $name, $price, $unit, $text, $best])
+    @foreach ([['monthly', __('Monthly'), $prices[0], __('per month'), __('Pay month to month, cancel any time.'), false], ['yearly', __('Yearly'), $prices[1], __('per year'), __('Same everything, billed once a year. Two months free.'), true]] as $i => [$key, $name, $price, $unit, $text, $best])
       <form method="POST" action="{{ route('billing.subscribe') }}" class="card card-pad lift" data-animate style="--i:{{ $i + 3 }};{{ $best ? 'border-color:var(--indigo-300);box-shadow:var(--ring)' : '' }}">
         @csrf
         <input type="hidden" name="plan" value="{{ $key }}">
         <div style="display:flex;justify-content:space-between;align-items:center"><h3>{{ $name }}</h3>@if ($best)<span class="badge badge-info plain">{{ __('Best value') }}</span>@endif</div>
-        <div style="font:600 36px/1.1 var(--font-display);margin-top:10px;letter-spacing:-.02em">{{ \Axcore\CoreSaas\Support\Currencies::format($price, 'USD') }} <span class="muted" style="font:500 14px var(--font-body)">{{ $unit }}</span></div>
+        <div style="font:600 36px/1.1 var(--font-display);margin-top:10px;letter-spacing:-.02em">{{ \Axcore\CoreSaas\Support\Currencies::format($price, $currency) }} <span class="muted" style="font:500 14px var(--font-body)">{{ $unit }}</span></div>
         <p class="muted mt-2">{{ $text }}</p>
-        @if (strtoupper($organization->currency ?: 'USD') !== 'USD')
-          <p class="faint" style="font-size:12.5px;margin-top:4px">{{ __('About :amount in your currency (billed in USD).', ['amount' => \Axcore\CoreSaas\Support\Currencies::format($price === 29 ? \Axcore\CoreSaas\Support\Currencies::PRICES[strtoupper($organization->currency)][0] : \Axcore\CoreSaas\Support\Currencies::PRICES[strtoupper($organization->currency)][1], $organization->currency)]) }}</p>
-        @endif
         <ul style="margin:16px 0 20px;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px;font-size:13.5px">
           @foreach ([__('Unlimited members and packages'), __('Waivers, branded cards with QR and invoices'), __('Defaulters, accounting and reports'), __('CSV, PDF and print exports')] as $f)
             <li style="display:flex;gap:8px;align-items:center"><span style="color:var(--green-700)"><x-icon name="check" :size="16" :stroke="2.4" /></span>{{ $f }}</li>
           @endforeach
         </ul>
-        <button type="submit" class="btn {{ $best ? 'btn-primary' : 'btn-secondary' }} btn-block">{{ __('Subscribe with PayPal') }}</button>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <button type="submit" name="provider" value="stripe" class="btn {{ $best ? 'btn-primary' : 'btn-secondary' }} btn-block"><x-icon name="credit-card" :size="16" /> {{ __('Pay with card') }}</button>
+          <button type="submit" name="provider" value="paypal" class="btn btn-secondary btn-block">{{ __('Pay with PayPal') }}</button>
+        </div>
       </form>
     @endforeach
   </div>
+  <p class="faint mt-4" style="font-size:12.5px">{{ __('Prices are shown in :currency. Accounts using PKR or INR are billed in US dollars (USD).', ['currency' => $currency]) }}</p>
 @endif
 @endsection

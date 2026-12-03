@@ -707,5 +707,15 @@
     "spreadsheets, paper waivers and guesswork": "folhas de cálculo, termos em papel e palpites",
     "vs last month": "vs mês anterior",
     "week": "semana",
-    "year": "ano"
+    "year": "ano",
+    "Pay with card": "Pagar com cartão",
+    "Pay with PayPal": "Pagar com PayPal",
+    "Cancel subscription": "Cancelar subscrição",
+    "Cancel your subscription?": "Cancelar a subscrição?",
+    "Card (Stripe)": "Cartão (Stripe)",
+    "Paying with :provider.": "Pagamento com :provider.",
+    "Your subscription is cancelled and ends on :date. You keep full access until then.": "A sua subscrição está cancelada e termina em :date. Até lá mantém o acesso completo.",
+    "Your last payment did not go through. You still have access for now; please pay again below to keep your plan.": "O último pagamento não foi concluído. Por agora ainda tem acesso; pague novamente abaixo para manter o plano.",
+    "Payments are handled securely by Stripe and PayPal. Gymnast never sees or stores your card details.": "Os pagamentos são processados em segurança pelo Stripe e pelo PayPal. O Gymnast nunca vê nem guarda os dados do seu cartão.",
+    "Prices are shown in :currency. Accounts using PKR or INR are billed in US dollars (USD).": "Os preços são mostrados em :currency. As contas em PKR ou INR são faturadas em dólares americanos (USD)."
 }

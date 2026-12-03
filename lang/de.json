@@ -707,5 +707,15 @@
     "spreadsheets, paper waivers and guesswork": "Tabellen, Papier-Haftungsausschlüsse und Bauchgefühl ersetzt",
     "vs last month": "ggü. Vormonat",
     "week": "Woche",
-    "year": "Jahr"
+    "year": "Jahr",
+    "Pay with card": "Mit Karte bezahlen",
+    "Pay with PayPal": "Mit PayPal bezahlen",
+    "Cancel subscription": "Abonnement kündigen",
+    "Cancel your subscription?": "Abonnement kündigen?",
+    "Card (Stripe)": "Karte (Stripe)",
+    "Paying with :provider.": "Zahlung mit :provider.",
+    "Your subscription is cancelled and ends on :date. You keep full access until then.": "Ihr Abonnement ist gekündigt und endet am :date. Bis dahin behalten Sie den vollen Zugang.",
+    "Your last payment did not go through. You still have access for now; please pay again below to keep your plan.": "Ihre letzte Zahlung ist fehlgeschlagen. Vorerst haben Sie weiterhin Zugang; bitte zahlen Sie unten erneut, um Ihren Tarif zu behalten.",
+    "Payments are handled securely by Stripe and PayPal. Gymnast never sees or stores your card details.": "Zahlungen werden sicher über Stripe und PayPal abgewickelt. Gymnast sieht oder speichert Ihre Kartendaten nie.",
+    "Prices are shown in :currency. Accounts using PKR or INR are billed in US dollars (USD).": "Preise werden in :currency angezeigt. Konten in PKR oder INR werden in US-Dollar (USD) abgerechnet."
 }
