@@ -2,16 +2,19 @@
 @section('title', __('Billing'))
 @section('content')
 @php
-  $statusLabel = fn ($s) => $s === 'trialing' ? __('Trial') : ($s === 'past_due' ? __('Past due') : __(ucfirst($s)));
+  $statusLabel = fn ($s) => $s === 'trialing' ? ($subscription?->trial_ends_at?->isPast() ? __('Trial ended') : __('Trial')) : ($s === 'past_due' ? __('Past due') : __(ucfirst($s)));
   $providerLabel = fn ($p) => $p === 'stripe' ? __('Card (Stripe)') : ($p === 'paypal' ? 'PayPal' : null);
   $endsOn = $subscription && $subscription->cancel_at_period_end && $subscription->renews_at;
   $trialDays = $subscription && $subscription->status === 'trialing' && $subscription->trial_ends_at ? max(0, (int) ceil(now()->diffInDays($subscription->trial_ends_at, false))) : null;
+  $trialEnded = $subscription && $subscription->status === 'trialing' && $subscription->trial_ends_at && $subscription->trial_ends_at->isPast();
 @endphp
 <div class="page-head" data-animate>
   <div><h1>{{ __('Billing') }}</h1><p>{{ __('Your Gymnast plan. One flat price, everything included.') }}</p></div>
 </div>
 
-@if (session('subscription_expired'))
+@if ($trialEnded)
+  <div class="callout warn" data-animate data-trial-ended style="margin-bottom:18px"><x-icon name="hourglass" :size="20" /><div><b>{{ __('Your free trial has ended.') }}</b> {{ __('Choose a plan below to continue. Your data is kept: nothing has been deleted, and you pick up exactly where you left off.') }}</div></div>
+@elseif (session('subscription_expired'))
   <div class="callout danger" data-animate style="margin-bottom:18px"><x-icon name="lock" :size="20" /><div><b>{{ __('Your plan has ended.') }}</b> {{ __('Choose a plan below to keep using Gymnast. Your data is safe.') }}</div></div>
 @endif
 
@@ -26,10 +29,11 @@
         <span class="badge {{ $subscription->isActive() ? 'badge-success' : 'badge-warning' }}">{{ $statusLabel($subscription->status) }}</span>
       @endif
     </div>
-    @if (! is_null($trialDays))
-      <div class="mt-4">
+    @if (! is_null($trialDays) && ! $trialEnded)
+      <div class="mt-4" data-trial-progress>
         <div style="display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:8px"><span>{!! __(':days left in your trial', ['days' => '<b>'.e(__(':count days', ['count' => $trialDays])).'</b>']) !!}</span><span class="muted">{{ __('ends :date', ['date' => \App\Support\Fmt::date($subscription->trial_ends_at)]) }}</span></div>
         <div class="progress"><span style="width:{{ min(100, max(4, (14 - $trialDays) / 14 * 100)) }}%"></span></div>
+        <p class="muted mt-4" style="font-size:13.5px">{{ __('You have full access to everything during your trial, with no limits. Pick a plan any time to keep going afterwards.') }}</p>
       </div>
     @endif
     @if ($subscription && $subscription->provider && $providerLabel($subscription->provider))

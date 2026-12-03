@@ -15,7 +15,7 @@
     [__('Can Gymnast handle more than one gym location?'), __("Each gym owner gets their own account. If you run multiple locations, tell us on your demo call and we'll work out with you how member and billing data should be organized across them.")],
     [__('Can my instructors log in, or is this only for the owner?'), __("Instructors and staff are added to Gymnast so you can track their pay and role. We'll talk through what level of access makes sense for your team during the demo.")],
     [__('What happens if we want to cancel?'), __("Gymnast is billed monthly or yearly with no lock-in beyond the billing period you choose. If you decide to cancel, it simply won't renew, and we'll help you with the process.")],
-    [__('Is there a free trial, or do I have to buy it first to try it?'), __("There's no self-serve free trial. Instead, you request a free demo and we either walk you through Gymnast live or give you a demo login, so you can see exactly how it works with your own packages and pricing before you decide.")],
+    [__('Is there a free trial, or do I have to buy it first to try it?'), __("Yes. Start a free 14-day trial in a minute, with no credit card. Every feature is unlocked and there are no limits, so you can set up your own packages and enroll real members before you decide. If you would rather have a guided tour first, request a free demo and we will walk you through Gymnast live.")],
   ];
   $incl = [__('Member enrollment with your own packages'), __('Waivers, ID cards and invoices, automatic'), __('Defaulters report and owner dashboard'), __('Instructor and staff pay management'), __('Accounting ledger, expenses and reports'), __('CSV, PDF and print exports')];
   $features = [__('Member enrollment with your own packages and pricing'), __('Digital liability waivers signed on screen or on paper'), __('Branded membership ID cards with QR code'), __('Automatic invoices for every payment'), __('Instructor and staff pay management'), __('Accounting ledger, expenses and financial reports'), __('Defaulters and expiring-membership report'), __('Owner dashboard on phone and desktop')];
@@ -40,7 +40,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{{ __('Gymnast: Gym Management Software | Axcore Solutions') }}</title>
-<meta name="description" content="{{ __('Run your gym from one dashboard: member enrollment, waivers, ID cards, invoices, payroll and accounting. From :price/mo. Request a free demo.', ['price' => $price['monthly']]) }}">
+<meta name="description" content="{{ __('Run your gym from one dashboard: member enrollment, waivers, ID cards, invoices, payroll and accounting. Start a free 14-day trial, no credit card. Then from :price/mo.', ['price' => $price['monthly']]) }}">
 <link rel="canonical" href="{{ $site }}/">
 @foreach (Locales::ALL as $code => $row)
 <link rel="alternate" hreflang="{{ $row[2] }}" href="{{ $site }}/?lang={{ $code }}">
@@ -55,7 +55,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Gymnast by Axcore Solutions">
 <meta property="og:title" content="{{ __('Gymnast: Gym Management Software') }}">
-<meta property="og:description" content="{{ __('Members, waivers, ID cards, invoices and accounting in one dashboard for your gym. From :price/month. Request a free demo.', ['price' => $price['monthly']]) }}">
+<meta property="og:description" content="{{ __('Members, waivers, ID cards, invoices and accounting in one dashboard for your gym. Start a free 14-day trial, then from :price/month.', ['price' => $price['monthly']]) }}">
 <meta property="og:url" content="{{ $site }}/">
 <meta property="og:image" content="{{ $site }}/assets/brand/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -449,6 +449,8 @@ section{scroll-margin-top:70px}
 .ribbon{position:absolute;top:22px;right:22px;font-size:12.5px;font-weight:700;color:#0b1024;background:linear-gradient(135deg,#7ff0e6,var(--teal));padding:6px 12px;border-radius:999px;box-shadow:0 10px 20px -10px rgba(31,200,188,.9)}
 .plan-note{max-width:760px;margin:30px auto 0;text-align:center;font-size:15px;color:var(--muted)}
 .plan-note b{color:var(--ink)}
+.plan-note .plan-link{font-weight:600;color:var(--indigo);text-decoration:underline;text-underline-offset:3px}
+.trial-note{margin:-6px 0 18px;text-align:center;font-size:13px;color:var(--muted)}
 
 /* faq */
 .faq{max-width:840px;margin:0 auto;display:grid;gap:12px}
@@ -706,7 +708,7 @@ body{background:var(--page)}
       </div>
       <button class="tgl" type="button" data-theme-toggle aria-label="{{ __('Switch to dark theme') }}" data-to-dark="{{ __('Switch to dark theme') }}" data-to-light="{{ __('Switch to light theme') }}"><svg class="i ic-moon"><use href="#i-moon"/></svg><svg class="i ic-sun"><use href="#i-sun"/></svg></button>
       <a class="btn login" href="/login">{{ __('Log in') }}</a>
-      <a class="btn btn-primary demo-btn" href="#demo">{{ __('Request a Demo') }}</a>
+      <a class="btn btn-primary demo-btn" href="{{ route('signup') }}" data-cta="signup">{{ __('Start free trial') }}</a>
       <button class="burger" type="button" aria-label="{{ __('Open menu') }}" data-open="{{ __('Open menu') }}" data-close="{{ __('Close menu') }}" aria-expanded="false" aria-controls="mnav"><span></span></button>
     </div>
   </div>
@@ -732,7 +734,8 @@ body{background:var(--page)}
         </div>
       </div>
       <div class="mnav-cta">
-        <a class="btn btn-primary btn-block" href="#demo">{{ __('Request a Demo') }} <svg class="i i-go"><use href="#i-go"/></svg></a>
+        <a class="btn btn-primary btn-block" href="{{ route('signup') }}" data-cta="signup">{{ __('Start free trial') }} <svg class="i i-go"><use href="#i-go"/></svg></a>
+        <a class="btn btn-line btn-block" href="#demo">{{ __('Request a Demo') }}</a>
         <a class="btn btn-line btn-block" href="/login">{{ __('Log in') }}</a>
       </div>
     </div>
@@ -749,10 +752,10 @@ body{background:var(--page)}
       <h1 id="hero-title" data-reveal style="--d:80ms">{{ __('Gym management software that replaces your') }} <span class="grad">{{ __('spreadsheets, paper waivers and guesswork') }}</span>.</h1>
       <p class="lead" data-reveal style="--d:160ms">{{ __('Gymnast is a web app built for gym and fitness studio owners. Enroll members, generate waivers and ID cards automatically, track every payment, and see who hasn\'t paid this month, all from one dashboard on your phone or desktop.') }}</p>
       <div class="hero-ctas" data-reveal style="--d:240ms">
-        <a class="btn btn-primary btn-lg" href="#demo">{{ __('Request a Demo') }} <svg class="i i-go"><use href="#i-go"/></svg></a>
-        <a class="btn btn-glass btn-lg" href="#pricing">{{ __('See Pricing') }}</a>
+        <a class="btn btn-primary btn-lg" href="{{ route('signup') }}" data-cta="signup">{{ __('Start free trial') }} <svg class="i i-go"><use href="#i-go"/></svg></a>
+        <a class="btn btn-glass btn-lg" href="#demo">{{ __('Request a Demo') }}</a>
       </div>
-      <p class="hero-note" data-reveal style="--d:300ms"><svg class="i"><use href="#i-check"/></svg><span>{{ __('Free demo, no credit card. We walk you through Gymnast live or set you up with a demo login. From :price/month after that.', ['price' => $price['monthly']]) }}</span></p>
+      <p class="hero-note" data-reveal style="--d:300ms"><svg class="i"><use href="#i-check"/></svg><span>{{ __('14 days free, full access, no credit card required. From :price/month after that.', ['price' => $price['monthly']]) }}</span></p>
       <ul class="ticks" data-reveal style="--d:360ms">
         <li><svg class="i"><use href="#i-phone"/></svg>{{ __('Works on phone and desktop') }}</li>
         <li><svg class="i"><use href="#i-clip"/></svg>{{ __('Your own packages and pricing') }}</li>
@@ -999,7 +1002,7 @@ body{background:var(--page)}
       <p class="sub">{{ __('We set Gymnast up with you, so you\'re never left to figure it out alone.') }}</p>
     </div>
     <ol class="steps" data-reveal>
-      <li class="step"><span class="num">1</span><h3>{{ __('Request a demo') }}</h3><p>{{ __('Tell us about your gym and we\'ll walk you through Gymnast live, or set you up with a demo login so you can try it yourself.') }}</p></li>
+      <li class="step"><span class="num">1</span><h3>{{ __('Start your free trial') }}</h3><p>{{ __('Create your account in a minute, no credit card needed. Every feature is unlocked for 14 days. Prefer a guided tour? Request a demo and we\'ll walk you through it.') }}</p></li>
       <li class="step"><span class="num">2</span><h3>{{ __('Set up your gym') }}</h3><p>{{ __('Add your logo and billing details, and build the membership packages and pricing that fit your gym, not a template someone else designed.') }}</p></li>
       <li class="step"><span class="num">3</span><h3>{{ __('Enroll your members') }}</h3><p>{{ __('Bring your existing members in and enroll new ones as they join. Each one gets a waiver, an ID card and an invoice automatically.') }}</p></li>
       <li class="step"><span class="num">4</span><h3>{{ __('Run it day to day') }}</h3><p>{{ __('Check your dashboard each morning, follow up on defaulters, record instructor pay and keep your books current, from your phone or desktop.') }}</p></li>
@@ -1020,7 +1023,8 @@ body{background:var(--page)}
         <p class="for">{{ __('Pay month to month.') }}</p>
         <div class="price"><span class="amt">{{ $price['monthly'] }}</span><span class="per">/{{ __('month') }}</span></div>
         <p class="bill">{{ __('Billed monthly. Cancel any time.') }}</p>
-        <a class="btn btn-line btn-lg btn-block" href="#demo">{{ __('Request a Demo') }}</a>
+        <a class="btn btn-line btn-lg btn-block" href="{{ route('signup') }}" data-cta="signup">{{ __('Start free trial') }}</a>
+        <p class="trial-note">{{ __('14-day free trial · everything included · no credit card') }}</p>
         <ul class="incl">
           @foreach ($incl as $t)
           <li><span class="ck"><svg class="i"><use href="#i-check"/></svg></span>{{ $t }}</li>
@@ -1033,7 +1037,8 @@ body{background:var(--page)}
         <p class="for">{{ __('Same everything, billed once a year.') }}</p>
         <div class="price"><span class="amt">{{ $price['yearly'] }}</span><span class="per">/{{ __('year') }}</span></div>
         <p class="bill">{{ __('Billed yearly. Works out to about :amount a month.', ['amount' => $price['yearly_per_month']]) }}</p>
-        <a class="btn btn-primary btn-lg btn-block" href="#demo">{{ __('Request a Demo') }} <svg class="i i-go"><use href="#i-go"/></svg></a>
+        <a class="btn btn-primary btn-lg btn-block" href="{{ route('signup') }}" data-cta="signup">{{ __('Start free trial') }} <svg class="i i-go"><use href="#i-go"/></svg></a>
+        <p class="trial-note">{{ __('14-day free trial · everything included · no credit card') }}</p>
         <ul class="incl">
           @foreach ($incl as $t)
           <li><span class="ck"><svg class="i"><use href="#i-check"/></svg></span>{{ $t }}</li>
@@ -1043,7 +1048,7 @@ body{background:var(--page)}
     </div>
     <p class="cur-note" data-reveal>{{ __('Subscriptions are billed in US dollars (USD) through PayPal. Prices in other currencies are indicative only.') }}
       @if ($cur !== 'USD') {{ __('Billed price: :monthly/month or :yearly/year.', ['monthly' => $usd['monthly'], 'yearly' => $usd['yearly']]) }} @endif</p>
-    <p class="plan-note" data-reveal><b>{{ __('There\'s no self-serve free trial.') }}</b> {{ __('Request a free demo and we\'ll either walk you through Gymnast live or give you a demo login, so you can see exactly how it works with your own packages and pricing before you decide.') }}</p>
+    <p class="plan-note" data-reveal><b>{{ __('Try everything free for 14 days.') }}</b> {{ __('Every feature is unlocked and there are no limits, no credit card needed. Prefer a guided tour first?') }} <a href="#demo" class="plan-link">{{ __('Request a free demo') }}</a></p>
   </div>
 </section>
 
@@ -1138,6 +1143,7 @@ body{background:var(--page)}
         <a href="#card">{{ __('ID cards') }}</a>
         <a href="#pricing">{{ __('Pricing') }}</a>
         <a href="#faq">{{ __('FAQ') }}</a>
+        <a href="{{ route('signup') }}" data-cta="signup">{{ __('Start free trial') }}</a>
         <a href="#demo">{{ __('Request a demo') }}</a>
         <a href="/login">{{ __('Log in') }}</a>
       </nav>
@@ -1162,7 +1168,7 @@ body{background:var(--page)}
 </footer>
 
 <div class="mcta" id="mcta" aria-hidden="true">
-  <a class="btn btn-primary" href="#demo" tabindex="-1">{{ __('Request a Demo') }}</a>
+  <a class="btn btn-primary" href="{{ route('signup') }}" data-cta="signup" tabindex="-1">{{ __('Start free trial') }}</a>
   <a class="btn btn-line" href="/login" tabindex="-1">{{ __('Log in') }}</a>
 </div>
 

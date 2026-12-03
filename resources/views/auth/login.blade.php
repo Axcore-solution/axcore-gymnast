@@ -37,6 +37,6 @@
     <button type="submit" class="btn btn-primary btn-lg btn-block">{{ __('Sign in') }} {!! \App\Support\Icons::svg('arrow-right', 18) !!}</button>
   </form>
 
-  <p class="alt">{{ __('New to Gymnast?') }} <a href="/#demo">{{ __('Request a free demo') }}</a></p>
+  <p class="alt">{{ __('New here?') }} <a href="{{ route('signup') }}">{{ __('Start your free trial') }}</a></p>
 </div>
 @endsection

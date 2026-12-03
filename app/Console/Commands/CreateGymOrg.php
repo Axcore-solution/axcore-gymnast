@@ -2,18 +2,15 @@
 
 namespace App\Console\Commands;
 
+use App\Actions\ProvisionGymOrganization;
 use App\Models\User;
-use Axcore\CoreSaas\Models\Organization;
-use Axcore\CoreSaas\Models\PlanSubscription;
 use Illuminate\Console\Command;
 use Illuminate\Support\Str;
-use Spatie\Permission\Models\Role;
 
 /**
- * Provisions a new gym after a demo call: creates the Organization, an owner User with a
- * generated password, and a 14-day trialing subscription. There is no public self-serve
- * signup for Gymnast (demo-only, per the product's own pricing model), so this is how every
- * gym gets onboarded.
+ * Provisions a new gym by hand (e.g. after a demo call): creates the Organization, an owner User
+ * with a generated password, and a 14-day trialing subscription. Gyms can also sign up themselves
+ * at /signup; both paths go through App\Actions\ProvisionGymOrganization.
  */
 class CreateGymOrg extends Command
 {
@@ -21,7 +18,7 @@ class CreateGymOrg extends Command
 
     protected $description = 'Create a new gym organization and its owner login after a demo';
 
-    public function handle(): int
+    public function handle(ProvisionGymOrganization $provision): int
     {
         $name = $this->argument('name');
         $email = $this->argument('email');
@@ -31,31 +28,14 @@ class CreateGymOrg extends Command
             return self::FAILURE;
         }
 
-        $organization = Organization::create([
-            'name' => $name,
-            'slug' => Str::slug($name).'-'.Str::lower(Str::random(4)),
-            'billing_email' => $email,
-            'currency' => 'USD',
-        ]);
-
-        PlanSubscription::create([
-            'organization_id' => $organization->id,
-            'plan' => 'monthly',
-            'status' => 'trialing',
-            'trial_ends_at' => now()->addDays((int) $this->option('trial-days')),
-        ]);
-
         $password = $this->option('password') ?: Str::password(12);
 
-        $user = User::create([
-            'organization_id' => $organization->id,
-            'name' => $name.' Owner',
-            'email' => $email,
-            'password' => $password,
+        $result = $provision->handle($name, $name.' Owner', $email, $password, [
+            'trial_days' => (int) $this->option('trial-days'),
+            'source' => 'admin',
         ]);
-        $user->assignRole(Role::findOrCreate('owner', 'web'));
 
-        $this->info("Organization '{$name}' created (id {$organization->id}).");
+        $this->info("Organization '{$name}' created (id {$result['organization']->id}).");
         $this->info("Login: {$email}");
         $this->info("Password: {$password}");
         $this->warn('Share this password with the gym owner yourself (it is not emailed automatically).');

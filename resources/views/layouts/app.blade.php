@@ -22,9 +22,15 @@
   if (session('status')) $flash[] = ['type' => 'success', 'title' => session('status'), 'message' => session('status_detail')];
   if (session('error')) $flash[] = ['type' => 'error', 'title' => session('error'), 'message' => null];
   if ($errors->any()) $flash[] = ['type' => 'error', 'title' => __('Please check the form'), 'message' => $errors->first()];
+  $onTrial = $subscription && $subscription->status === 'trialing' && $subscription->trial_ends_at;
+  $trialLeft = $onTrial ? max(0, (int) ceil(now()->diffInDays($subscription->trial_ends_at, false))) : null;
+  $trialOver = $onTrial && $subscription->trial_ends_at->isPast();
+  $trialText = $trialOver ? __('Your free trial has ended')
+      : ($trialLeft <= 0 ? __('Free trial ends today')
+      : ($trialLeft === 1 ? __('Free trial · 1 day left') : __('Free trial · :count days left', ['count' => $trialLeft])));
   $planLabel = $subscription
-      ? ($subscription->status === 'trialing' && $subscription->trial_ends_at
-          ? __('Trial · :count days left', ['count' => max(0, (int) ceil(now()->diffInDays($subscription->trial_ends_at, false)))])
+      ? ($onTrial
+          ? ($trialOver ? __('Trial ended') : __('Trial · :count days left', ['count' => $trialLeft]))
           : __(':plan plan', ['plan' => __(ucfirst($subscription->plan))]))
       : __('No active plan');
 @endphp
@@ -84,6 +90,9 @@
           <small>{{ $planLabel }}</small>
         </span>
       </a>
+      @if ($onTrial && ! request()->routeIs('billing.*'))
+        <a class="trial-pill" href="{{ route('billing.index') }}">{{ $trialText }} · {{ __('Choose a plan') }}</a>
+      @endif
       <a class="made-by" href="https://axcore.org" target="_blank" rel="noopener">
         <img src="/assets/brand/axcore-mark-white.png" alt="" width="18" height="18"> <span>{{ __('Built by Axcore Solutions') }}</span>
       </a>
@@ -135,6 +144,9 @@
     </header>
 
     <main class="content" id="content">
+      @if ($onTrial && ! $trialOver && ! request()->routeIs('billing.*'))
+        <div class="trial-bar {{ $trialLeft <= 3 ? 'soon' : '' }}" role="status" data-trial-bar><b>{{ $trialText }}</b><a href="{{ route('billing.index') }}">{{ __('Choose a plan') }}</a></div>
+      @endif
       @yield('content')
     </main>
 
