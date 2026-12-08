@@ -18,6 +18,7 @@
       ['billing.index', __('Billing'), 'credit-card', 'billing.*'],
     ]],
   ];
+  $nav[count($nav) - 1][1][] = ['support.index', __('core-saas::support.nav'), 'info', 'support.*'];
   $flash = [];
   if (session('status')) $flash[] = ['type' => 'success', 'title' => session('status'), 'message' => session('status_detail')];
   if (session('error')) $flash[] = ['type' => 'error', 'title' => session('error'), 'message' => null];
