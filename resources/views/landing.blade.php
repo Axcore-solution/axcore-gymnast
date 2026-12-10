@@ -1319,5 +1319,6 @@ body{background:var(--page)}
   }
 })();
 </script>
+<script src="https://axcore.org/wp-content/plugins/axcore-sales-bot/assets/axb-widget.js" data-axb-rest="https://axcore.org/wp-json/axcore-bot/v1/" data-axb-product="gymnast" defer></script>
 </body>
 </html>
